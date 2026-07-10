@@ -1,0 +1,21 @@
+<svg width="128" height="128" viewBox="0 0 128 128" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3a9bef"/>
+      <stop offset="1" stop-color="#0a63c9"/>
+    </linearGradient>
+  </defs>
+
+  <!-- rounded app-tile background -->
+  <rect x="2" y="2" width="124" height="124" rx="28" fill="url(#bg)"/>
+
+  <!-- comment / feedback bubble -->
+  <path d="M30 26 H98 a12 12 0 0 1 12 12 V78 a12 12 0 0 1 -12 12 H62 L42 108 V90 H30 a12 12 0 0 1 -12 -12 V38 a12 12 0 0 1 12 -12 Z"
+        fill="#ffffff"/>
+
+  <!-- download arrow (export) inside the bubble -->
+  <g fill="#0a63c9">
+    <rect x="58" y="38" width="12" height="24" rx="3"/>
+    <path d="M45 56 L64 78 L83 56 Z"/>
+  </g>
+</svg>
