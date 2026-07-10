@@ -438,23 +438,81 @@
     downloadMd(md);
     console.log('%cExtracted ' + count + ' unresolved thread(s).',
       'font-weight:bold;color:#2196f3');
-    return md;
+    return { markdown: md, count: count };
+  }
+
+  // Inject an "Export feedback" button into the PR header command row.
+  function installExportButton() {
+    if (typeof document === 'undefined') return false;
+    if (document.getElementById('pr-feedback-export-btn')) return true; // already added
+
+    var header = document.querySelector('.repos-pr-header');
+    if (!header) return false;
+    var voteBtn = header.querySelector('.repos-pr-header-vote-button');
+    var titleRow = header.querySelector('.repos-pr-title-row');
+    var row = voteBtn ? voteBtn.parentNode : (titleRow ? titleRow.parentNode : null);
+    if (!row) return false;
+
+    var wrap = document.createElement('div');
+    wrap.className = 'inline-flex-row';
+
+    var btn = document.createElement('button');
+    btn.id = 'pr-feedback-export-btn';
+    btn.type = 'button';
+    btn.className = 'bolt-button enabled bolt-focus-treatment';
+    btn.setAttribute('role', 'button');
+    btn.title = 'Export unresolved PR feedback as Markdown';
+    btn.innerHTML =
+      '<span class="fluent-icons-enabled"><span aria-hidden="true" ' +
+      'class="left-icon flex-noshrink fabric-icon ms-Icon--Download medium"></span></span>' +
+      '<span class="bolt-button-text body-m">Export feedback</span>';
+
+    var labelEl = btn.querySelector('.bolt-button-text');
+    btn.addEventListener('click', function () {
+      var original = labelEl.textContent;
+      try {
+        var res = extractPRFeedback();
+        labelEl.textContent = 'Exported ' + res.count + ' ✓';
+      } catch (e) {
+        console.error('PR feedback extraction failed:', e);
+        labelEl.textContent = 'Export failed';
+      }
+      setTimeout(function () { labelEl.textContent = original; }, 2500);
+    });
+
+    wrap.appendChild(btn);
+    if (voteBtn) row.insertBefore(wrap, voteBtn);
+    else row.appendChild(wrap);
+    return true;
   }
 
   // Expose for headless testing and manual re-runs.
   if (typeof globalThis !== 'undefined') {
     globalThis.extractPRFeedback = extractPRFeedback;
     globalThis.buildPRFeedbackMarkdown = buildMarkdown;
+    globalThis.installPRFeedbackButton = installExportButton;
   }
   if (typeof module !== 'undefined' && module.exports) {
-    module.exports = { buildMarkdown: buildMarkdown, htmlToMarkdown: htmlToMarkdown };
+    module.exports = {
+      buildMarkdown: buildMarkdown,
+      htmlToMarkdown: htmlToMarkdown,
+      installExportButton: installExportButton
+    };
   }
 
-  // Auto-run in the browser (skip under Node/test harnesses).
+  // On paste (browser), add the button to the PR header. If the header isn't
+  // present, fall back to a one-off export so pasting still does something.
   var noAuto = typeof globalThis !== 'undefined' && globalThis.__PR_EXTRACT_NO_AUTORUN;
   if (!noAuto && typeof document !== 'undefined' && typeof window !== 'undefined' &&
       document.querySelector) {
-    try { extractPRFeedback(); }
-    catch (e) { console.error('PR feedback extraction failed:', e); }
+    if (installExportButton()) {
+      console.log('%c✔ "Export feedback" button added to the PR header — ' +
+        'open the Files view (all files expanded) and click it to download the Markdown.',
+        'color:#4caf50;font-weight:bold');
+    } else {
+      console.warn('PR header not found — running a one-off export instead.');
+      try { extractPRFeedback(); }
+      catch (e) { console.error('PR feedback extraction failed:', e); }
+    }
   }
 })();
