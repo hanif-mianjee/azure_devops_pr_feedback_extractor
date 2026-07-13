@@ -2,12 +2,15 @@
 
 A minimal Chrome extension (Manifest V3) that adds an **Export feedback** button to
 Azure DevOps pull requests and downloads all review comments as a single Markdown
-file — ready to hand to your AI coding agent.
+file — with **instructions for your AI coding agent built in**, ready to paste as-is.
 
 > This is the unpacked extension. For the project overview, screenshots, and the
 > Chrome Web Store publishing guide, see the [repository root](../README.md).
 
-Each thread is exported with:
+Every export begins with a short set of instructions telling the AI agent how to work
+through the feedback (deep-analyze first, act only on Active threads, change only what
+makes sense, keep docs in sync, and reply with a one-line summary per comment). Then each
+thread is exported with:
 
 - exact **file path**
 - **line number / range**
@@ -79,5 +82,5 @@ virtualized (scrolled off-screen). Scroll through the diff so they render, then 
 - `content.js` — auto-detects the PR page, injects the split button, and does the scraping
   + Markdown conversion.
 - `background.js` — service worker; opens `welcome.html` on install/update.
-- `welcome.html` / `welcome.js` — animated post-install welcome & how-to page.
-- `welcome-*.png`, `icon*.png`, `icon.svg` — welcome-page imagery and extension icons.
+- `welcome.html` / `welcome.js` — minimal post-install welcome & how-to page.
+- `icon*.png`, `icon.svg` — extension icons.

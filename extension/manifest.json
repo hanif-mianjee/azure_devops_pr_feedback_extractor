@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Azure DevOps PR Feedback to Markdown — Export for AI",
   "short_name": "PR Feedback",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Export Azure DevOps PR review comments, diffs & suggestions to AI-ready Markdown — agent instructions built in. One click.",
   "icons": {
     "16": "icon16.png",

@@ -4,7 +4,7 @@
 
 # Azure DevOps PR Feedback to Markdown
 
-### Export every pull-request review comment — code highlights, suggestions & replies — to Markdown in **one click**, ready for your AI coding agent.
+### Export every pull-request review comment — code highlights, suggestions & replies — to Markdown in **one click**, with **AI agent instructions built in**.
 
 [![Website](https://img.shields.io/badge/Website-Live-3a9bef?logo=github)](https://hanif-mianjee.github.io/azure_devops_pr_feedback_extractor/)
 [![Chrome Web Store](https://img.shields.io/badge/Chrome_Web_Store-Install-0a63c9?logo=googlechrome&logoColor=white)](#-install)
@@ -20,7 +20,7 @@
 
 ## 😖 The problem
 
-When you get a code review on an Azure DevOps pull request, handing that feedback to an AI coding agent (GitHub Copilot, Cursor, Claude, ChatGPT…) is painful. You end up **manually copying, one comment at a time**:
+Your AI agent wrote the code in minutes — then reviewers left a dozen comments across several files. Handing that feedback *back* to an AI coding agent (GitHub Copilot, Cursor, Claude, ChatGPT…) is painful. You end up **manually copying, one comment at a time**:
 
 - the **file path** and **line numbers** the comment is on,
 - the **highlighted code** the reviewer selected,
@@ -31,7 +31,7 @@ Across a dozen threads and several files that's slow, error-prone, and easy to g
 
 ## ✨ The solution
 
-This extension adds an **“Export feedback”** button to your PR header. Click it and it scrapes the whole review into a single, clean **Markdown** document — copied to your clipboard **and** downloaded as a `.md` — so you can paste it straight into your AI agent and let **AI handle the AI-worthy parts of code review** for you.
+This extension adds an **“Export feedback”** button to your PR header. Click it and it scrapes the whole review into a single, clean **Markdown** document — copied to your clipboard **and** downloaded as a `.md`. Every export starts with **ready-to-run instructions for your AI agent**, so you just paste it in — no prompt to write — and let **AI handle the AI-worthy parts of code review** for you.
 
 <div align="center">
 <img src="store-assets/screenshot-6-full-export.png" width="100%" alt="A Markdown export with multiple review threads, code highlights and suggestions across several files">
@@ -41,6 +41,7 @@ This extension adds an **“Export feedback”** button to your PR header. Click
 
 ## 🎯 Features
 
+- **Built-in AI agent instructions** — every export opens with a short brief telling the agent to deep-analyze first, act only on **Active** threads (resolved/closed are kept as context), change only what makes sense, keep docs in sync, and reply with a one-line summary per comment. Paste as-is.
 - **One-click export** — a native-looking split button right in the PR header.
 - **Unresolved, or everything** — main button exports Active/Pending threads; the dropdown exports **all**, including **Resolved, Closed, Fixed & Won’t Fix**.
 - **Auto-expands** collapsed & resolved threads before scraping, so nothing is missed.
@@ -91,6 +92,19 @@ Works on `https://*.visualstudio.com/*` and `https://dev.azure.com/*`.
 ````markdown
 # PR Feedback (PR !142) — 3 threads (all statuses)
 
+**Instructions for the AI coding agent**
+
+I have received code review feedback on this pull request; the threads are below. Please:
+
+1. **Deep-analyze first.** Read each comment together with the referenced file, line range and highlighted code before changing anything.
+2. **Act only on Active / unresolved threads.** If Resolved, Closed, Fixed or Won’t Fix threads appear below, do not re-implement them — use them as context and reference only.
+3. **Implement each suggestion carefully, without breaking existing behavior.** A single comment may require multiple changes — they are listed separately inside the feedback.
+4. **Change only what makes sense.** If a suggestion should not be applied, skip it and give a clear reason instead.
+5. **Keep docs and code comments in sync.** If any logic changes, update the documentation and the surrounding code comments to match.
+6. **When done, reply with a one-line, non-technical summary per addressed comment** (what was changed, or why it was skipped) so I can post it back to the reviewer.
+
+---
+
 ## /src/config.json — lines 5-6  ·  Active
 
 **Highlighted code**
@@ -129,7 +143,7 @@ extension/            # the unpacked extension (load this in Chrome)
   manifest.json       # MV3 manifest
   content.js          # scraping + Markdown + the injected button
   background.js       # opens welcome.html on install/update
-  welcome.html/.js    # animated post-install welcome page
+  welcome.html/.js    # minimal post-install welcome & how-to page
   icon*.png           # extension icons
 store-assets/         # Chrome Web Store screenshots + promo tiles
   build-assets.js     # regenerate all store images (SVG -> PNG via sharp)

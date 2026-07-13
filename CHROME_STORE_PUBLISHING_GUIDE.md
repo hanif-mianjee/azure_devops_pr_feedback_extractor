@@ -226,7 +226,7 @@ Zip the **contents** of `extension/` (not the parent folder):
 
 ```bash
 cd extension
-zip -r ../pr-feedback-extractor-v1.0.0.zip . -x "*.DS_Store" "icon.svg"
+zip -r ../pr-feedback-extractor-v1.1.0.zip . -x "*.DS_Store" "icon.svg"
 ```
 
 Then in the [Developer Dashboard](https://chrome.google.com/webstore/devconsole):
