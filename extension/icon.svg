@@ -1,21 +1,15 @@
-<svg width="128" height="128" viewBox="0 0 128 128" xmlns="http://www.w3.org/2000/svg">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#3a9bef"/>
-      <stop offset="1" stop-color="#0a63c9"/>
+    <linearGradient id="ig" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#16233C"/>
+      <stop offset="1" stop-color="#0D1526"/>
     </linearGradient>
   </defs>
-
-  <!-- rounded app-tile background -->
-  <rect x="2" y="2" width="124" height="124" rx="28" fill="url(#bg)"/>
-
+  <!-- rounded app tile, dark slate -->
+  <rect x="1" y="1" width="62" height="62" rx="15" fill="url(#ig)" stroke="#2E3F5E" stroke-width="1.5"/>
   <!-- comment / feedback bubble -->
-  <path d="M30 26 H98 a12 12 0 0 1 12 12 V78 a12 12 0 0 1 -12 12 H62 L42 108 V90 H30 a12 12 0 0 1 -12 -12 V38 a12 12 0 0 1 12 -12 Z"
-        fill="#ffffff"/>
-
-  <!-- download arrow (export) inside the bubble -->
-  <g fill="#0a63c9">
-    <rect x="58" y="38" width="12" height="24" rx="3"/>
-    <path d="M45 56 L64 78 L83 56 Z"/>
-  </g>
+  <path d="M14 20 a6 6 0 0 1 6 -6 H44 a6 6 0 0 1 6 6 V38 a6 6 0 0 1 -6 6 H30 l-8 8 v-8 h-2 a6 6 0 0 1 -6 -6 Z" fill="none" stroke="#22C55E" stroke-width="3.6" stroke-linejoin="round"/>
+  <!-- terminal prompt inside the bubble -->
+  <path d="M23 24 l6 5 -6 5" fill="none" stroke="#4ADE80" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M33 34 h9" stroke="#4ADE80" stroke-width="3.6" stroke-linecap="round"/>
 </svg>

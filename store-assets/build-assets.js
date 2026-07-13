@@ -2,6 +2,9 @@
 //   cd store-assets && npm install && npm run build
 // Outputs PNG (+ SVG source) next to this file. Edit the DUMMY `D` data or
 // the C palette to taste. Pure SVG -> PNG via sharp; no browser needed.
+//
+// Brand: dark developer/IDE theme — slate #0B1120 + "run green" #22C55E,
+// matching the GitHub Pages site (docs/) and the welcome page.
 const sharp = require('sharp');
 const fs = require('fs');
 const path = require('path');
@@ -24,12 +27,15 @@ const D = {
 };
 
 const C = {
-  blue1: '#3a9bef', blue2: '#0a63c9', deep: '#06336f',
-  ink: '#16212e', sub: '#5c6b7a', faint: '#8a99a8',
-  page: '#eef2f8', card: '#ffffff', line: '#dbe3ee',
-  codebg: '#f6f8fa', codeline: '#e3e9f0',
-  green: '#1a7f37', greenbg: '#e6ffec', red: '#cf222e', redbg: '#ffe9e7',
-  pill: '#e7f0ff', pillink: '#0a63c9'
+  bg: '#0B1120', bg2: '#0F172A', deep: '#060B16',
+  card: '#111A2E', card2: '#0D1526', line: '#22304A', line2: '#2E3F5E',
+  ink: '#F8FAFC', sub: '#94A3B8', faint: '#64748B',
+  green: '#22C55E', green2: '#4ADE80', greenbg: '#0F2418', greenline: '#1E5A38',
+  red: '#F87171', redbg: '#291418',
+  cyan: '#38BDF8', amber: '#FBBF24',
+  pill: '#13251A', pillink: '#4ADE80',
+  onGreen: '#04120A',
+  codebg: '#0D1526', codeline: '#1D2A42'
 };
 const SANS = 'Helvetica, Arial, sans-serif';
 const MONO = 'Menlo, Monaco, Courier New, monospace';
@@ -37,12 +43,21 @@ const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(
 
 function defs() {
   return `<defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${C.blue1}"/><stop offset="1" stop-color="${C.deep}"/></linearGradient>
-    <linearGradient id="ig" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${C.blue1}"/><stop offset="1" stop-color="${C.blue2}"/></linearGradient>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${C.bg2}"/><stop offset="1" stop-color="${C.deep}"/></linearGradient>
+    <linearGradient id="ig" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#16233C"/><stop offset="1" stop-color="#0D1526"/></linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0" r="1"><stop offset="0" stop-color="${C.green}" stop-opacity="0.14"/><stop offset="0.6" stop-color="${C.green}" stop-opacity="0"/></radialGradient>
   </defs>`;
 }
 function wrap(w, h, inner) {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" font-family="${SANS}">${defs()}${inner}</svg>`;
+}
+// dark page background: gradient + green glow + faint grid
+function page(w, h) {
+  let s = `<rect width="${w}" height="${h}" fill="url(#bg)"/>`;
+  s += `<rect width="${w}" height="${h}" fill="url(#glow)"/>`;
+  for (let gx = 0; gx <= w; gx += 44) s += `<line x1="${gx}" y1="0" x2="${gx}" y2="${h}" stroke="#94A3B8" stroke-opacity="0.045"/>`;
+  for (let gy = 0; gy <= h; gy += 44) s += `<line x1="0" y1="${gy}" x2="${w}" y2="${gy}" stroke="#94A3B8" stroke-opacity="0.045"/>`;
+  return s;
 }
 function T(x, y, str, o = {}) {
   const { size = 20, weight = 400, fill = C.ink, mono = false, anchor = 'start', ls = 0, op = 1 } = o;
@@ -50,16 +65,26 @@ function T(x, y, str, o = {}) {
 }
 function card(x, y, w, h, r = 16, fill = C.card, shadow = true) {
   let s = '';
-  if (shadow) s += `<rect x="${x + 2}" y="${y + 8}" width="${w}" height="${h}" rx="${r}" fill="#06336f" opacity="0.13"/>`;
+  if (shadow) s += `<rect x="${x + 2}" y="${y + 10}" width="${w}" height="${h}" rx="${r}" fill="#000000" opacity="0.4"/>`;
   s += `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}" stroke="${C.line}" stroke-width="1"/>`;
   return s;
 }
+// terminal-style titlebar for a card
+function winbar(x, y, w, title) {
+  let s = `<path d="M${x} ${y + 16} a16 16 0 0 1 16 -16 H${x + w - 16} a16 16 0 0 1 16 16 V${y + 40} H${x} Z" fill="${C.card2}"/>`;
+  s += `<line x1="${x}" y1="${y + 40}" x2="${x + w}" y2="${y + 40}" stroke="${C.line}"/>`;
+  [0, 1, 2].forEach(i => { s += `<circle cx="${x + 22 + i * 19}" cy="${y + 20}" r="5.5" fill="#2C3A52"/>`; });
+  s += T(x + 82, y + 25, title, { size: 12.5, mono: true, fill: C.faint });
+  return s;
+}
+// logo: comment bubble + terminal prompt, green on dark
 function icon(x, y, size) {
-  const s = size / 128;
+  const s = size / 64;
   return `<g transform="translate(${x},${y}) scale(${s})">
-    <rect x="2" y="2" width="124" height="124" rx="28" fill="url(#ig)"/>
-    <path d="M30 26 H98 a12 12 0 0 1 12 12 V78 a12 12 0 0 1 -12 12 H62 L42 108 V90 H30 a12 12 0 0 1 -12 -12 V38 a12 12 0 0 1 12 -12 Z" fill="#ffffff"/>
-    <g fill="${C.blue2}"><rect x="58" y="38" width="12" height="24" rx="3"/><path d="M45 56 L64 78 L83 56 Z"/></g>
+    <rect x="1" y="1" width="62" height="62" rx="15" fill="url(#ig)" stroke="${C.line2}" stroke-width="1.5"/>
+    <path d="M14 20 a6 6 0 0 1 6 -6 H44 a6 6 0 0 1 6 6 V38 a6 6 0 0 1 -6 6 H30 l-8 8 v-8 h-2 a6 6 0 0 1 -6 -6 Z" fill="none" stroke="${C.green}" stroke-width="3.2" stroke-linejoin="round"/>
+    <path d="M23 24 l6 5 -6 5" fill="none" stroke="${C.green2}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M33 34 h9" stroke="${C.green2}" stroke-width="3.2" stroke-linecap="round"/>
   </g>`;
 }
 function downloadGlyph(x, y, s, color) {
@@ -75,7 +100,7 @@ function chevron(x, y, w, color) {
 function check(x, y, s, color = C.green) {
   const r = s / 2;
   return `<circle cx="${x + r}" cy="${y + r}" r="${r}" fill="${color}"/>
-    <path d="M${x + r * 0.5} ${y + r} L${x + r * 0.85} ${y + r * 1.35} L${x + r * 1.5} ${y + r * 0.62}" fill="none" stroke="#fff" stroke-width="${s * 0.13}" stroke-linecap="round" stroke-linejoin="round"/>`;
+    <path d="M${x + r * 0.5} ${y + r} L${x + r * 0.85} ${y + r * 1.35} L${x + r * 1.5} ${y + r * 0.62}" fill="none" stroke="${C.onGreen}" stroke-width="${s * 0.13}" stroke-linecap="round" stroke-linejoin="round"/>`;
 }
 function arrow(x, y, w, h, color) {
   const p = [[x, y + h * 0.32], [x + w * 0.6, y + h * 0.32], [x + w * 0.6, y], [x + w, y + h * 0.5],
@@ -90,21 +115,21 @@ function replyArrow(x, y, s, color) {
 const EBW = 214, EBH = 42;
 function exportButton(x, y, { highlight = false } = {}) {
   const w = EBW, h = EBH;
-  const stroke = highlight ? C.blue2 : '#c7d0db';
-  let s = `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="7" fill="#ffffff" stroke="${stroke}" stroke-width="${highlight ? 2 : 1}"/>`;
-  s += downloadGlyph(x + 15, y + h / 2 - 9, 18, C.blue2);
-  s += T(x + 42, y + h / 2 + 6, 'Export feedback', { size: 15, weight: 600, fill: C.ink });
-  s += `<line x1="${x + w - 38}" y1="${y + 9}" x2="${x + w - 38}" y2="${y + h - 9}" stroke="#c7d0db"/>`;
-  s += chevron(x + w - 27, y + h / 2 - 3, 12, C.ink);
+  let s = `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="${C.green}"/>`;
+  s += downloadGlyph(x + 15, y + h / 2 - 9, 18, C.onGreen);
+  s += T(x + 42, y + h / 2 + 6, 'Export feedback', { size: 15, weight: 700, fill: C.onGreen });
+  s += `<line x1="${x + w - 38}" y1="${y + 9}" x2="${x + w - 38}" y2="${y + h - 9}" stroke="${C.onGreen}" stroke-opacity="0.4"/>`;
+  s += chevron(x + w - 27, y + h / 2 - 3, 12, C.onGreen);
+  if (highlight) s += `<rect x="${x - 5}" y="${y - 5}" width="${w + 10}" height="${h + 10}" rx="11" fill="none" stroke="${C.green2}" stroke-width="2" stroke-opacity="0.6"/>`;
   return { svg: s, w, h };
 }
 function boltBtn(x, y, label, { primary = false, w = null } = {}) {
   const width = w || (label.length * 9 + 44);
   const h = 42;
-  const fill = primary ? C.blue2 : '#ffffff';
-  const stroke = primary ? C.blue2 : '#c7d0db';
-  const tc = primary ? '#ffffff' : C.ink;
-  let s = `<rect x="${x}" y="${y}" width="${width}" height="${h}" rx="7" fill="${fill}" stroke="${stroke}"/>`;
+  const fill = primary ? '#1E3A8A' : C.card;
+  const stroke = primary ? '#2C4CB0' : C.line2;
+  const tc = primary ? '#DBEAFE' : C.sub;
+  let s = `<rect x="${x}" y="${y}" width="${width}" height="${h}" rx="8" fill="${fill}" stroke="${stroke}"/>`;
   s += T(x + width / 2, y + h / 2 + 6, label, { size: 16, weight: 600, fill: tc, anchor: 'middle' });
   return { svg: s, w: width, h };
 }
@@ -115,19 +140,19 @@ function codeBlock(x, y, w, lines, { lh = 24, pad = 14, fs = 14.5 } = {}) {
     const rowY = y + pad + lh * i;
     if (ln.t === 'add') s += `<rect x="${x + 2}" y="${rowY}" width="${w - 4}" height="${lh}" fill="${C.greenbg}"/>`;
     if (ln.t === 'del') s += `<rect x="${x + 2}" y="${rowY}" width="${w - 4}" height="${lh}" fill="${C.redbg}"/>`;
-    const col = ln.t === 'add' ? C.green : ln.t === 'del' ? C.red : C.ink;
+    const col = ln.t === 'add' ? C.green2 : ln.t === 'del' ? C.red : C.sub;
     s += T(x + 14, rowY + lh * 0.72, ln.x, { size: fs, mono: true, fill: col });
   });
   return { svg: s, h };
 }
 function pill(x, y, label, { bg = C.pill, fg = C.pillink } = {}) {
   const w = label.length * 7.5 + 22;
-  return { svg: `<rect x="${x}" y="${y}" width="${w}" height="24" rx="12" fill="${bg}"/>` + T(x + w / 2, y + 16, label, { size: 12.5, weight: 600, fill: fg, anchor: 'middle' }), w };
+  return { svg: `<rect x="${x}" y="${y}" width="${w}" height="24" rx="12" fill="${bg}" stroke="${C.greenline}"/>` + T(x + w / 2, y + 16, label, { size: 12.5, weight: 600, fill: fg, anchor: 'middle' }), w };
 }
 function render(name, w, h, inner) {
   const svg = wrap(w, h, inner);
   fs.writeFileSync(`${OUT}/${name}.svg`, svg);
-  return sharp(Buffer.from(svg)).flatten({ background: '#ffffff' }).png({ compressionLevel: 9 })
+  return sharp(Buffer.from(svg)).flatten({ background: C.bg }).png({ compressionLevel: 9 })
     .toFile(`${OUT}/${name}.png`).then(() => console.log('  ', name + '.png'));
 }
 function wrapText(str, max) {
@@ -139,68 +164,71 @@ function wrapText(str, max) {
 
 // ---------- Screenshot 1: HERO ----------
 function ss1() {
-  let s = `<rect width="1280" height="800" fill="url(#bg)"/>`;
-  s += `<circle cx="1120" cy="120" r="240" fill="#ffffff" opacity="0.05"/><circle cx="180" cy="720" r="200" fill="#ffffff" opacity="0.05"/>`;
-  s += icon(70, 60, 46) + T(134, 82, 'Azure DevOps PR Feedback', { size: 19, weight: 700, fill: '#fff' }) + T(134, 104, 'Export to Markdown for AI', { size: 14, fill: '#cfe1fb' });
-  s += T(70, 250, 'Turn PR review feedback', { size: 58, weight: 800, fill: '#ffffff' });
-  s += T(70, 318, 'into AI-ready Markdown.', { size: 58, weight: 800, fill: '#ffffff' });
-  s += T(70, 372, 'Every comment, code highlight, suggestion & reply —', { size: 24, fill: '#dcebfe' });
-  s += T(70, 406, 'exported in one click, ready to paste into your AI agent.', { size: 24, fill: '#dcebfe' });
+  let s = page(1280, 800);
+  s += icon(70, 56, 46) + T(132, 78, 'pr-feedback -> md', { size: 19, weight: 700, mono: true, fill: C.ink }) + T(132, 100, 'Azure DevOps PR review feedback, exported for AI', { size: 14, fill: C.sub });
+  s += T(70, 240, 'Twenty review comments?', { size: 56, weight: 800, fill: C.ink });
+  s += T(70, 308, 'One click. One file. Done.', { size: 56, weight: 800, fill: C.green2 });
+  s += T(70, 364, 'Every comment, code highlight, suggestion & reply — exported to Markdown', { size: 23, fill: C.sub });
+  s += T(70, 396, 'with built-in AI agent instructions. Paste into Copilot, Cursor or Claude.', { size: 23, fill: C.sub });
 
-  const by = 476;
-  s += card(70, by, 360, 236, 16, '#ffffff');
-  s += T(94, by + 40, 'Your PR header', { size: 14, weight: 600, fill: C.faint });
-  s += exportButton(94, by + 60, { highlight: true }).svg;
-  s += T(94, by + 156, 'One button. No copy-paste,', { size: 15, fill: C.sub });
-  s += T(94, by + 180, 'no missed comments.', { size: 15, fill: C.sub });
+  const by = 470;
+  s += card(70, by, 360, 250, 16);
+  s += winbar(70, by, 360, 'Azure DevOps · PR !' + D.prNum);
+  s += T(94, by + 76, 'Your PR header', { size: 13, weight: 600, fill: C.faint });
+  s += exportButton(94, by + 92, { highlight: true }).svg;
+  s += T(94, by + 178, 'One button. No copy-paste,', { size: 15, fill: C.sub });
+  s += T(94, by + 202, 'no missed comments.', { size: 15, fill: C.sub });
 
-  s += arrow(470, by + 86, 90, 64, '#ffffff');
+  s += arrow(472, by + 92, 88, 64, C.green);
+  s += T(516, by + 190, 'one click', { size: 13, mono: true, fill: C.faint, anchor: 'middle' });
 
   const dx = 600, dw = 610;
-  s += card(dx, by, dw, 236, 16, '#ffffff');
-  s += T(dx + 24, by + 40, D.md, { size: 15, weight: 700, mono: true, fill: C.blue2 });
-  s += `<line x1="${dx}" y1="${by + 54}" x2="${dx + dw}" y2="${by + 54}" stroke="${C.line}"/>`;
-  s += T(dx + 24, by + 86, `## ${D.file1} — lines 5-6`, { size: 13.5, mono: true, weight: 700, fill: C.ink });
-  s += codeBlock(dx + 24, by + 100, dw - 48, [
+  s += card(dx, by, dw, 250, 16);
+  s += winbar(dx, by, dw, D.md + ' — copied to clipboard');
+  s += T(dx + 24, by + 76, '**Instructions for the AI coding agent**', { size: 13, mono: true, weight: 700, fill: C.cyan });
+  s += T(dx + 24, by + 98, '1. Deep-analyze first…  2. Implement carefully…', { size: 12, mono: true, fill: C.faint });
+  s += T(dx + 24, by + 130, `## ${D.file1} — lines 5-6 · Active`, { size: 13.5, mono: true, weight: 700, fill: C.green2 });
+  s += codeBlock(dx + 24, by + 144, dw - 48, [
     { t: 'del', x: `- 5      "${D.mailOld}"` },
     { t: 'add', x: `+ 6      "${D.mailNew}"` }
   ], { lh: 22, fs: 13 }).svg;
-  s += T(dx + 24, by + 204, D.rev1, { size: 13.5, weight: 700, fill: C.ink }) + T(dx + 130, by + 204, '2026-05-12', { size: 12, fill: C.faint });
-  s += T(dx + 24, by + 226, 'Point these alerts at the on-call list.', { size: 13.5, fill: C.sub });
+  s += T(dx + 24, by + 222, D.rev1, { size: 13.5, weight: 700, fill: C.ink }) + T(dx + 130, by + 222, '2026-05-12', { size: 12, fill: C.faint });
+  s += T(dx + 24, by + 242, 'Point these alerts at the on-call list.', { size: 13.5, fill: C.sub });
   return render('screenshot-1-hero', 1280, 800, s);
 }
 
 // ---------- Screenshot 2: the button + dropdown ----------
 function ss2() {
-  let s = `<rect width="1280" height="800" fill="${C.page}"/>`;
-  s += T(80, 96, 'One button in your pull request header', { size: 40, weight: 800, fill: C.ink });
+  let s = page(1280, 800);
+  s += T(80, 96, 'One button, right in your pull request header', { size: 40, weight: 800, fill: C.ink });
   s += T(80, 140, 'Active on the Files view. Choose unresolved only — or everything, including resolved threads.', { size: 20, fill: C.sub });
 
-  const hx = 80, hy = 200, hw = 1120, hh = 360;
-  s += card(hx, hy, hw, hh, 16, '#ffffff');
-  s += T(hx + 32, hy + 56, `${D.prNum ? '' : ''}${D.prTitle}`, { size: 22, weight: 700, fill: C.ink });
-  const active = pill(hx + 32, hy + 74, 'Active'); s += active.svg;
-  s += T(hx + 32 + active.w + 12, hy + 91, `!${D.prNum}  ·  ${D.author}  →  ${D.into}`, { size: 14, fill: C.sub });
+  const hx = 80, hy = 200, hw = 1120, hh = 380;
+  s += card(hx, hy, hw, hh, 16);
+  s += winbar(hx, hy, hw, 'dev.azure.com · pull request !' + D.prNum);
+  s += T(hx + 32, hy + 88, D.prTitle, { size: 22, weight: 700, fill: C.ink });
+  const active = pill(hx + 32, hy + 104, 'Active'); s += active.svg;
+  s += T(hx + 32 + active.w + 12, hy + 121, `!${D.prNum}  ·  ${D.author}  →  ${D.into}`, { size: 14, fill: C.sub });
 
   // buttons row (right → left)
-  const rowY = hy + 34;
+  const rowY = hy + 62;
   let rcur = hx + hw - 32;
   const setac = boltBtn(rcur - 190, rowY, 'Set auto-complete', { primary: true, w: 190 }); s += setac.svg; rcur -= (190 + 12);
   const appr = boltBtn(rcur - 120, rowY, 'Approve', { w: 120 }); s += appr.svg; rcur -= (120 + 12);
   const ebx = rcur - EBW; const eb = exportButton(ebx, rowY, { highlight: true }); rcur -= (EBW + 12);
 
   // tabs
-  s += `<line x1="${hx + 32}" y1="${hy + 128}" x2="${hx + hw - 32}" y2="${hy + 128}" stroke="${C.line}"/>`;
+  s += `<line x1="${hx + 32}" y1="${hy + 158}" x2="${hx + hw - 32}" y2="${hy + 158}" stroke="${C.line}"/>`;
   ['Overview', 'Files', 'Updates', 'Commits'].forEach((t, i) => {
     const tx = hx + 32 + i * 96; const on = t === 'Files';
-    s += T(tx, hy + 118, t, { size: 15, weight: on ? 700 : 500, fill: on ? C.blue2 : C.sub });
-    if (on) s += `<rect x="${tx - 2}" y="${hy + 126}" width="46" height="3" rx="1.5" fill="${C.blue2}"/>`;
+    s += T(tx, hy + 148, t, { size: 15, weight: on ? 700 : 500, fill: on ? C.green2 : C.faint });
+    if (on) s += `<rect x="${tx - 2}" y="${hy + 156}" width="46" height="3" rx="1.5" fill="${C.green}"/>`;
   });
 
   // diff snippet (drawn before the floating menu)
-  s += T(hx + 32, hy + 168, D.file1, { size: 14, weight: 700, mono: true, fill: C.ink });
-  const p2 = pill(hx + 32 + 180, hy + 153, '-1 +1', { bg: '#eef2f8', fg: C.sub }); s += p2.svg;
-  s += codeBlock(hx + 32, hy + 180, hw - 64, [
+  s += T(hx + 32, hy + 198, D.file1, { size: 14, weight: 700, mono: true, fill: C.cyan });
+  const p2 = pill(hx + 32 + 180, hy + 183, '-1 +1', { bg: C.card2, fg: C.sub }); s += p2.svg;
+  s += codeBlock(hx + 32, hy + 210, hw - 64, [
     { t: 'plain', x: '  5          "on_failure": [' },
     { t: 'del', x: '- 6              "' + D.mailOld + '"' },
     { t: 'add', x: '+ 6              "' + D.mailNew + '"' }
@@ -210,125 +238,121 @@ function ss2() {
   s += T(hx + 32, hy + hh - 52, 'Copies to your clipboard AND downloads a .md file.', { size: 16, weight: 700, fill: C.ink });
   s += T(hx + 32, hy + hh - 28, 'Automatically expands collapsed & resolved threads before exporting.', { size: 14, fill: C.sub });
 
-  // export button + dashed ring + dropdown (drawn LAST, on top)
+  // export button + dropdown (drawn LAST, on top)
   s += eb.svg;
-  s += `<rect x="${ebx - 6}" y="${rowY - 6}" width="${EBW + 12}" height="${EBH + 12}" rx="11" fill="none" stroke="${C.blue2}" stroke-width="2.5" stroke-dasharray="6 5"/>`;
-  const menuX = ebx, menuY = rowY + EBH + 12, mw = 360, mh = 128;
-  s += card(menuX, menuY, mw, mh, 12, '#ffffff');
+  const menuX = ebx, menuY = rowY + EBH + 14, mw = 360, mh = 128;
+  s += card(menuX, menuY, mw, mh, 12);
   s += T(menuX + 20, menuY + 34, 'Export unresolved only', { size: 16, weight: 600, fill: C.ink });
   s += T(menuX + 20, menuY + 55, 'Active / Pending threads', { size: 12.5, fill: C.faint });
   s += `<line x1="${menuX + 12}" y1="${menuY + 66}" x2="${menuX + mw - 12}" y2="${menuY + 66}" stroke="${C.line}"/>`;
-  s += `<rect x="${menuX + 4}" y="${menuY + 70}" width="${mw - 8}" height="54" rx="8" fill="${C.pill}"/>`;
-  s += T(menuX + 20, menuY + 96, 'Export all feedback', { size: 16, weight: 700, fill: C.blue2 });
+  s += `<rect x="${menuX + 4}" y="${menuY + 70}" width="${mw - 8}" height="54" rx="8" fill="${C.pill}" stroke="${C.greenline}"/>`;
+  s += T(menuX + 20, menuY + 96, 'Export all feedback', { size: 16, weight: 700, fill: C.green2 });
   s += T(menuX + 20, menuY + 116, "Incl. Resolved, Closed, Fixed, Won't Fix", { size: 12.5, fill: C.sub });
   return render('screenshot-2-button', 1280, 800, s);
 }
 
 // ---------- Screenshot 3: the markdown you get ----------
 function ss3() {
-  let s = `<rect width="1280" height="800" fill="${C.page}"/>`;
-  s += T(80, 96, 'Clean, structured Markdown — nothing lost', { size: 40, weight: 800, fill: C.ink });
-  s += T(80, 140, 'File path, line range, highlighted diff, code suggestions, the comment and every reply.', { size: 20, fill: C.sub });
+  let s = page(1280, 800);
+  s += T(80, 96, 'Agent-ready Markdown — instructions included', { size: 40, weight: 800, fill: C.ink });
+  s += T(80, 140, 'Every export starts with instructions for your AI agent, then file path, line range, diff, suggestions & replies.', { size: 20, fill: C.sub });
 
-  const x = 80, y = 190, w = 1120, h = 500;
-  s += card(x, y, w, h, 16, '#ffffff');
-  let cy = y + 44;
-  s += T(x + 32, cy, `# PR Feedback (PR !${D.prNum}) — 3 threads (all statuses)`, { size: 17, weight: 700, mono: true, fill: C.ink }); cy += 40;
-  s += T(x + 32, cy, `## ${D.file1} — lines 5-6  ·  Active`, { size: 15, mono: true, weight: 700, fill: C.blue2 }); cy += 30;
+  const x = 80, y = 190, w = 1120, h = 520;
+  s += card(x, y, w, h, 16);
+  s += winbar(x, y, w, D.md);
+  let cy = y + 82;
+  s += T(x + 32, cy, `# PR Feedback (PR !${D.prNum}) — 3 threads (all statuses)`, { size: 17, weight: 700, mono: true, fill: C.ink }); cy += 36;
+  s += T(x + 32, cy, '**Instructions for the AI coding agent**', { size: 14, mono: true, weight: 700, fill: C.cyan }); cy += 24;
+  s += T(x + 32, cy, '1. Deep-analyze first.  2. Act on Active threads only — resolved ones are reference.', { size: 13, mono: true, fill: C.sub }); cy += 20;
+  s += T(x + 32, cy, '3. Implement carefully.  4. Change only what makes sense.  5. One-line reply per comment.', { size: 13, mono: true, fill: C.sub }); cy += 34;
+  s += T(x + 32, cy, `## ${D.file1} — lines 5-6  ·  Active`, { size: 15, mono: true, weight: 700, fill: C.green2 }); cy += 28;
   s += T(x + 32, cy, 'Highlighted code', { size: 14, weight: 700, fill: C.sub }); cy += 12;
   const cb = codeBlock(x + 32, cy, w - 64, [
     { t: 'plain', x: '  5      "on_failure": [' },
     { t: 'del', x: `- 6          "${D.mailOld}"` },
     { t: 'add', x: `+ 6          "${D.mailNew}"` },
     { t: 'plain', x: '  7      ],' }
-  ]); s += cb.svg; cy += cb.h + 26;
-  s += T(x + 32, cy, 'Suggested change', { size: 14, weight: 700, fill: C.sub }); cy += 12;
-  const cb2 = codeBlock(x + 32, cy, w - 64, [
-    { t: 'del', x: `- 6      "${D.mailOld}"` },
-    { t: 'add', x: `+ 6      "${D.mailNew}"` }
-  ]); s += cb2.svg; cy += cb2.h + 30;
-  s += `<rect x="${x + 32}" y="${cy - 18}" width="4" height="72" rx="2" fill="${C.line}"/>`;
+  ]); s += cb.svg; cy += cb.h + 30;
+  s += `<rect x="${x + 32}" y="${cy - 18}" width="4" height="72" rx="2" fill="${C.line2}"/>`;
   s += T(x + 48, cy, D.rev1, { size: 15, weight: 700, fill: C.ink }) + T(x + 160, cy, '2026-05-12T00:57Z', { size: 12.5, fill: C.faint }); cy += 24;
-  s += T(x + 48, cy, 'Please point these alerts at the on-call distribution list.', { size: 15, fill: C.ink }); cy += 34;
+  s += T(x + 48, cy, 'Please point these alerts at the on-call distribution list.', { size: 15, fill: C.sub }); cy += 34;
   s += replyArrow(x + 40, cy - 12, 16, C.faint);
   s += T(x + 68, cy, `Reply — ${D.rev2}`, { size: 15, weight: 700, fill: C.ink }) + T(x + 290, cy, '2026-05-12T07:24Z', { size: 12.5, fill: C.faint }); cy += 24;
-  s += T(x + 68, cy, 'Good catch — updated in the latest push.', { size: 15, fill: C.ink });
+  s += T(x + 68, cy, 'Good catch — updated in the latest push.', { size: 15, fill: C.sub });
   return render('screenshot-3-markdown', 1280, 800, s);
 }
 
 // ---------- Screenshot 4: hand it to your AI agent ----------
 function ss4() {
-  let s = `<rect width="1280" height="800" fill="${C.page}"/>`;
-  s += T(80, 96, 'Hand it to your AI coding agent', { size: 40, weight: 800, fill: C.ink });
-  s += T(80, 140, 'Paste the Markdown into your AI coding assistant — and let it implement every review comment.', { size: 20, fill: C.sub });
+  let s = page(1280, 800);
+  s += T(80, 96, 'Paste it. The review implements itself.', { size: 40, weight: 800, fill: C.ink });
+  s += T(80, 140, 'The built-in instructions make your agent analyze, apply what makes sense, and draft replies to reviewers.', { size: 20, fill: C.sub });
 
   const lx = 80, ly = 210, lw = 470, lh = 470;
-  s += card(lx, ly, lw, lh, 16, '#ffffff');
-  s += T(lx + 24, ly + 40, D.md, { size: 15, weight: 700, mono: true, fill: C.blue2 });
-  s += `<line x1="${lx}" y1="${ly + 56}" x2="${lx + lw}" y2="${ly + 56}" stroke="${C.line}"/>`;
+  s += card(lx, ly, lw, lh, 16);
+  s += winbar(lx, ly, lw, D.md);
   const mdLines = [
-    `## ${D.file1} — lines 5-6 · Active`, '', 'Highlighted code',
-    `- "${D.mailOld}"`, `+ "${D.mailNew}"`, '',
-    `${D.rev1}:`, 'Point alerts at the on-call list.', '',
-    `## ${D.file2} — line 88 · Active`, `${D.rev2}:`, 'Rename run_ts ->', 'run_start_ts.'
+    '**Instructions for the agent**',
+    '1. Deep-analyze first…',
+    '2. Implement carefully…', '',
+    `## ${D.file1} — lines 5-6`, `- "${D.mailOld}"`, `+ "${D.mailNew}"`,
+    `${D.rev1}:`, 'Point alerts at on-call list.', '',
+    `## ${D.file2} — line 88`, `${D.rev2}:`, 'Rename run_ts -> run_start_ts.'
   ];
   mdLines.forEach((l, i) => {
-    const col = l.startsWith('+') ? C.green : l.startsWith('-') ? C.red : l.startsWith('##') ? C.blue2 : l.endsWith(':') ? C.ink : C.sub;
-    s += T(lx + 24, ly + 88 + i * 27, l, { size: 13.5, mono: true, fill: col, weight: l.startsWith('##') ? 700 : 400 });
+    const col = l.startsWith('+') ? C.green2 : l.startsWith('-') ? C.red : l.startsWith('##') ? C.green2 : l.startsWith('**') ? C.cyan : l.endsWith(':') ? C.ink : C.sub;
+    s += T(lx + 24, ly + 74 + i * 27, l, { size: 13.5, mono: true, fill: col, weight: (l.startsWith('##') || l.startsWith('**')) ? 700 : 400 });
   });
 
-  s += arrow(590, ly + 200, 80, 60, C.blue2);
+  s += arrow(590, ly + 200, 80, 60, C.green);
 
   const rx = 710, ry = 210, rw = 490, rh = 470;
-  s += card(rx, ry, rw, rh, 16, '#ffffff');
-  s += `<circle cx="${rx + 34}" cy="${ry + 36}" r="14" fill="${C.blue2}"/>`;
-  s += `<path d="M${rx + 27} ${ry + 36} l5 5 l9 -10" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
-  s += T(rx + 58, ry + 42, 'AI Coding Agent', { size: 17, weight: 700, fill: C.ink });
-  s += `<line x1="${rx}" y1="${ry + 62}" x2="${rx + rw}" y2="${ry + 62}" stroke="${C.line}"/>`;
-  s += T(rx + 24, ry + 96, 'Applying 8 review comments from the PR…', { size: 14.5, weight: 600, fill: C.ink });
+  s += card(rx, ry, rw, rh, 16);
+  s += winbar(rx, ry, rw, 'ai coding agent');
+  s += T(rx + 24, ry + 74, 'Applying 8 review comments from the PR…', { size: 14.5, weight: 600, fill: C.ink });
   const tasks = [
+    'Analyzed all threads before editing',
     'Updated failure-alert recipients',
-    'Updated warning-threshold recipients',
     'Renamed run_ts -> run_start_ts',
-    'Removed temporary debug logging',
     'Applied suggested config change',
-    'Simplified the status query'
+    'Skipped 1 suggestion — reason given',
+    'Drafted a one-line reply per comment'
   ];
   tasks.forEach((t, i) => {
-    const ty = ry + 132 + i * 46;
+    const ty = ry + 104 + i * 46;
     s += check(rx + 24, ty, 22, C.green);
-    s += T(rx + 58, ty + 17, t, { size: 14, fill: C.ink });
+    s += T(rx + 58, ty + 17, t, { size: 14.5, fill: C.ink });
   });
-  s += `<rect x="${rx + 24}" y="${ry + rh - 54}" width="${rw - 48}" height="34" rx="8" fill="${C.pill}"/>`;
-  s += T(rx + rw / 2, ry + rh - 32, 'All comments addressed — ready to push', { size: 13.5, weight: 600, fill: C.blue2, anchor: 'middle' });
+  s += `<rect x="${rx + 24}" y="${ry + rh - 62}" width="${rw - 48}" height="38" rx="8" fill="${C.pill}" stroke="${C.greenline}"/>`;
+  s += T(rx + rw / 2, ry + rh - 38, 'All comments addressed — ready to push', { size: 13.5, weight: 600, fill: C.green2, anchor: 'middle' });
   return render('screenshot-4-ai', 1280, 800, s);
 }
 
 // ---------- Screenshot 5: how it works + features ----------
 function ss5() {
-  let s = `<rect width="1280" height="800" fill="${C.page}"/>`;
-  s += T(80, 96, 'How it works', { size: 40, weight: 800, fill: C.ink });
-  s += T(80, 140, 'Three steps. No setup, no API key, no data leaves your browser.', { size: 20, fill: C.sub });
+  let s = page(1280, 800);
+  s += T(80, 96, 'Three steps. Zero setup.', { size: 40, weight: 800, fill: C.ink });
+  s += T(80, 140, 'No account, no API key, no config — and no data ever leaves your browser.', { size: 20, fill: C.sub });
   const steps = [
-    ['1', 'Open the Files view', 'Go to your PR and open the Files tab (all changes).'],
-    ['2', 'Click Export feedback', 'Pick unresolved only, or all threads incl. resolved.'],
-    ['3', 'Paste into your AI agent', 'The Markdown is on your clipboard and downloaded.']
+    ['01', 'Open the Files view', 'Go to your PR and open the Files tab (all changes).'],
+    ['02', 'Click Export feedback', 'Pick unresolved only, or all threads incl. resolved.'],
+    ['03', 'Paste into your AI agent', 'Instructions are built in — paste as-is, no prompt to write.']
   ];
   steps.forEach((st, i) => {
     const x = 80 + i * 375, y = 190, w = 345, h = 220;
-    s += card(x, y, w, h, 16, '#ffffff');
-    s += `<circle cx="${x + 46}" cy="${y + 52}" r="26" fill="url(#ig)"/>`;
-    s += T(x + 46, y + 61, st[0], { size: 26, weight: 800, fill: '#fff', anchor: 'middle' });
-    s += T(x + 28, y + 118, st[1], { size: 21, weight: 700, fill: C.ink });
-    wrapText(st[2], 30).forEach((ln, j) => { s += T(x + 28, y + 152 + j * 26, ln, { size: 15, fill: C.sub }); });
+    s += card(x, y, w, h, 16);
+    s += T(x + 28, y + 52, '$ step/' + st[0], { size: 15, weight: 700, mono: true, fill: C.green2 });
+    s += T(x + 28, y + 96, st[1], { size: 21, weight: 700, fill: C.ink });
+    wrapText(st[2], 30).forEach((ln, j) => { s += T(x + 28, y + 130 + j * 26, ln, { size: 15, fill: C.sub }); });
   });
-  const fy = 460, fx = 80, fw = 1120, fh = 240;
-  s += card(fx, fy, fw, fh, 16, '#ffffff');
+  const fy = 460, fx = 80, fw = 1120, fh = 250;
+  s += card(fx, fy, fw, fh, 16);
   s += T(fx + 32, fy + 46, "What's inside every export", { size: 20, weight: 700, fill: C.ink });
   const feats = [
-    'Exact file path', 'Line number & range', 'Highlighted diff (+/-)',
-    'Code suggestions', 'Comment + all replies', 'Author & timestamp',
-    'Resolved / Closed threads', 'Copies to clipboard + .md'
+    'Built-in AI agent instructions', 'File path + line number & range',
+    'Highlighted diff (+/-)', 'Code suggestions',
+    'Comment + all replies', 'Author & timestamp',
+    'Resolved / Closed threads too', 'Clipboard + .md download'
   ];
   feats.forEach((f, i) => {
     const col = i % 2, row = Math.floor(i / 2);
@@ -342,7 +366,7 @@ function ss5() {
 // ---------- Screenshot 6: full multi-thread export ----------
 function docThread(x, y, w, t) {
   let s = '', cy = y;
-  s += T(x, cy, `## ${t.file} — ${t.loc}  ·  ${t.status}`, { size: 12.5, mono: true, weight: 700, fill: t.status === 'Resolved' ? C.faint : C.blue2 }); cy += 20;
+  s += T(x, cy, `## ${t.file} — ${t.loc}  ·  ${t.status}`, { size: 12.5, mono: true, weight: 700, fill: t.status === 'Resolved' ? C.faint : C.green2 }); cy += 20;
   if (t.highlight) {
     s += T(x, cy, 'Highlighted code', { size: 10.5, weight: 700, fill: C.sub }); cy += 8;
     const cb = codeBlock(x, cy, w, t.highlight, { lh: 17, pad: 8, fs: 10.8 }); s += cb.svg; cy += cb.h + 12;
@@ -361,16 +385,18 @@ function docThread(x, y, w, t) {
   return { svg: s, h: cy - y };
 }
 function ss6() {
-  let s = `<rect width="1280" height="800" fill="${C.page}"/>`;
+  let s = page(1280, 800);
   s += T(80, 96, 'Every thread — in one Markdown file', { size: 40, weight: 800, fill: C.ink });
   s += T(80, 140, 'Multiple files, multiple code highlights and suggestions, every comment and reply — one export.', { size: 20, fill: C.sub });
 
   const cx = 64, cy0 = 172, cw = 1152, ch = 596;
-  s += card(cx, cy0, cw, ch, 16, '#ffffff');
-  s += T(cx + 32, cy0 + 44, '# PR Feedback (PR !' + D.prNum + ') — 6 threads (all statuses)', { size: 16, weight: 700, mono: true, fill: C.ink });
-  s += `<line x1="${cx + 32}" y1="${cy0 + 58}" x2="${cx + cw - 32}" y2="${cy0 + 58}" stroke="${C.line}"/>`;
+  s += card(cx, cy0, cw, ch, 16);
+  s += winbar(cx, cy0, cw, D.md + ' · 6 threads');
+  s += T(cx + 32, cy0 + 76, '# PR Feedback (PR !' + D.prNum + ') — 6 threads (all statuses)', { size: 16, weight: 700, mono: true, fill: C.ink });
+  s += T(cx + 32, cy0 + 100, '**Instructions for the AI coding agent** — deep-analyze, implement carefully, reply per comment…', { size: 12, mono: true, fill: C.faint });
+  s += `<line x1="${cx + 32}" y1="${cy0 + 114}" x2="${cx + cw - 32}" y2="${cy0 + 114}" stroke="${C.line}"/>`;
 
-  const colW = 524, col1 = cx + 32, col2 = cx + 32 + colW + 40, top = cy0 + 84;
+  const colW = 524, col1 = cx + 32, col2 = cx + 32 + colW + 40, top = cy0 + 140;
   const left = [
     {
       file: D.file1, loc: 'lines 5-6', status: 'Active',
@@ -404,7 +430,7 @@ function ss6() {
   right.forEach(t => { const b = docThread(col2, yy, colW, t); s += b.svg; yy += b.h + 22; });
 
   // fade + "more" hint at the bottom
-  s += `<defs><linearGradient id="fade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity="0"/><stop offset="1" stop-color="#ffffff" stop-opacity="1"/></linearGradient></defs>`;
+  s += `<defs><linearGradient id="fade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${C.card}" stop-opacity="0"/><stop offset="1" stop-color="${C.card}" stop-opacity="1"/></linearGradient></defs>`;
   s += `<rect x="${cx + 1}" y="${cy0 + ch - 70}" width="${cw - 2}" height="52" fill="url(#fade)"/>`;
   s += T(cx + cw / 2, cy0 + ch - 22, '…and 2 more threads', { size: 13, weight: 600, fill: C.faint, anchor: 'middle' });
   return render('screenshot-6-full-export', 1280, 800, s);
@@ -412,40 +438,39 @@ function ss6() {
 
 // ---------- Small promo tile 440x280 ----------
 function tile() {
-  let s = `<rect width="440" height="280" fill="url(#bg)"/>`;
-  s += `<circle cx="390" cy="40" r="90" fill="#fff" opacity="0.06"/><circle cx="60" cy="250" r="70" fill="#fff" opacity="0.06"/>`;
+  let s = page(440, 280);
   s += icon(28, 30, 72);
-  s += T(116, 62, 'PR Feedback', { size: 30, weight: 800, fill: '#fff' });
-  s += T(116, 92, 'to Markdown', { size: 30, weight: 800, fill: '#fff' });
-  s += `<line x1="30" y1="150" x2="410" y2="150" stroke="#ffffff" opacity="0.25"/>`;
-  s += T(30, 190, 'Export Azure DevOps PR', { size: 18, fill: '#dcebfe' });
-  s += T(30, 216, 'review feedback for AI —', { size: 18, fill: '#dcebfe' });
-  s += T(30, 242, 'in one click.', { size: 18, weight: 700, fill: '#ffffff' });
+  s += T(116, 62, 'PR Feedback', { size: 30, weight: 800, fill: C.ink });
+  s += T(116, 92, 'to Markdown', { size: 30, weight: 800, fill: C.green2 });
+  s += `<line x1="30" y1="150" x2="410" y2="150" stroke="${C.line2}"/>`;
+  s += T(30, 190, 'Export Azure DevOps PR review', { size: 18, fill: C.sub });
+  s += T(30, 216, 'feedback for your AI agent —', { size: 18, fill: C.sub });
+  s += T(30, 242, 'in one click.', { size: 18, weight: 700, fill: C.ink });
   return render('promo-small-440x280', 440, 280, s);
 }
 
 // ---------- Marquee 1400x560 ----------
 function marquee() {
-  let s = `<rect width="1400" height="560" fill="url(#bg)"/>`;
-  s += `<circle cx="1230" cy="90" r="260" fill="#fff" opacity="0.05"/><circle cx="120" cy="520" r="200" fill="#fff" opacity="0.05"/>`;
-  s += icon(80, 70, 72);
-  s += T(170, 100, 'Azure DevOps PR Feedback', { size: 30, weight: 800, fill: '#fff' });
-  s += T(170, 132, 'to Markdown — Export for AI', { size: 20, weight: 500, fill: '#cfe1fb' });
-  s += T(80, 250, 'One click. Every comment,', { size: 46, weight: 800, fill: '#fff' });
-  s += T(80, 306, 'code & suggestion.', { size: 46, weight: 800, fill: '#fff' });
-  const bullets = ['Comments, suggestions & replies', 'Highlighted code + line numbers', 'Includes resolved threads', 'No API key · nothing leaves your browser'];
-  bullets.forEach((b, i) => { const y = 372 + i * 40; s += check(80, y - 16, 22, '#7ee2a0'); s += T(116, y, b, { size: 19, fill: '#eaf3ff' }); });
+  let s = page(1400, 560);
+  s += icon(80, 66, 64);
+  s += T(162, 94, 'pr-feedback -> md', { size: 28, weight: 800, mono: true, fill: C.ink });
+  s += T(162, 124, 'Azure DevOps PR review feedback, exported for AI', { size: 18, fill: C.sub });
+  s += T(80, 240, 'Ship the review,', { size: 48, weight: 800, fill: C.ink });
+  s += T(80, 298, 'not the copy-paste.', { size: 48, weight: 800, fill: C.green2 });
+  const bullets = ['Every comment, diff, suggestion & reply', 'Built-in AI agent instructions', 'Includes resolved threads', 'No API key · nothing leaves your browser'];
+  bullets.forEach((b, i) => { const y = 366 + i * 40; s += check(80, y - 16, 22, C.green); s += T(116, y, b, { size: 19, fill: C.sub }); });
 
-  const dx = 830, dy = 120, dw = 490, dh = 340;
-  s += card(dx, dy, dw, dh, 16, '#ffffff');
-  s += T(dx + 24, dy + 40, D.md, { size: 15, weight: 700, mono: true, fill: C.blue2 });
-  s += `<line x1="${dx}" y1="${dy + 56}" x2="${dx + dw}" y2="${dy + 56}" stroke="${C.line}"/>`;
-  s += T(dx + 24, dy + 90, `## ${D.file1} — lines 5-6 · Active`, { size: 14, mono: true, weight: 700, fill: C.ink });
-  const cb = codeBlock(dx + 24, dy + 104, dw - 48, [
+  const dx = 830, dy = 100, dw = 490, dh = 370;
+  s += card(dx, dy, dw, dh, 16);
+  s += winbar(dx, dy, dw, D.md + ' — copied to clipboard');
+  s += T(dx + 24, dy + 76, '**Instructions for the AI coding agent**', { size: 13, mono: true, weight: 700, fill: C.cyan });
+  s += T(dx + 24, dy + 98, '1. Deep-analyze…  2. Implement carefully…', { size: 12, mono: true, fill: C.faint });
+  s += T(dx + 24, dy + 132, `## ${D.file1} — lines 5-6 · Active`, { size: 14, mono: true, weight: 700, fill: C.green2 });
+  const cb = codeBlock(dx + 24, dy + 146, dw - 48, [
     { t: 'del', x: `- "${D.mailOld}"` },
     { t: 'add', x: `+ "${D.mailNew}"` }
   ], { lh: 24, fs: 13.5 }); s += cb.svg;
-  let yy = dy + 104 + cb.h + 34;
+  let yy = dy + 146 + cb.h + 34;
   s += T(dx + 24, yy, D.rev1, { size: 14, weight: 700, fill: C.ink }); yy += 24;
   s += T(dx + 24, yy, 'Point alerts at the on-call list.', { size: 14, fill: C.sub }); yy += 34;
   s += replyArrow(dx + 22, yy - 12, 15, C.faint);

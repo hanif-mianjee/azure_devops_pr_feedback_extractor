@@ -3,7 +3,7 @@
   "name": "Azure DevOps PR Feedback to Markdown — Export for AI",
   "short_name": "PR Feedback",
   "version": "1.0.0",
-  "description": "One-click export of Azure DevOps PR review comments, code & suggestions to Markdown — ready for your AI coding agent.",
+  "description": "Export Azure DevOps PR review comments, diffs & suggestions to AI-ready Markdown — agent instructions built in. One click.",
   "icons": {
     "16": "icon16.png",
     "32": "icon32.png",

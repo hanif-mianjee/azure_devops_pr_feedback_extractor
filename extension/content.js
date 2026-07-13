@@ -373,6 +373,23 @@
     return m ? m[1] : null;
   }
 
+  // Ready-to-run instructions for an AI coding agent, prepended to every
+  // export so the file can be pasted into an agent as-is.
+  function agentPreamble() {
+    return [
+      '**Instructions for the AI coding agent**',
+      '',
+      'I have received code review feedback on this pull request; the threads are below. Please:',
+      '',
+      '1. **Deep-analyze first.** Read each comment together with the referenced file, line range and highlighted code before changing anything.',
+      '2. **Act only on Active / unresolved threads.** If Resolved, Closed, Fixed or Won’t Fix threads appear below, do not re-implement them — use them as context and reference only.',
+      '3. **Implement each suggestion carefully, without breaking existing behavior.** A single comment may require multiple changes — they are listed separately inside the feedback.',
+      '4. **Change only what makes sense.** If a suggestion should not be applied, skip it and give a clear reason instead.',
+      '5. **Keep docs and code comments in sync.** If any logic changes, update the documentation and the surrounding code comments to match.',
+      '6. **When done, reply with a one-line, non-technical summary per addressed comment** (what was changed, or why it was skipped) so I can post it back to the reviewer.'
+    ].join('\n');
+  }
+
   function buildMarkdown(doc, opts) {
     doc = doc || (typeof document !== 'undefined' ? document : null);
     if (!doc) throw new Error('No document available');
@@ -406,7 +423,8 @@
         'expanded' + (includeResolved ? ' and "Show resolved comments" enabled' : '') +
         ', then try again._\n';
     }
-    return title + '\n' + threads.map(threadSection).join('\n\n---\n\n') + '\n';
+    return title + '\n' + agentPreamble() + '\n\n---\n\n' +
+      threads.map(threadSection).join('\n\n---\n\n') + '\n';
   }
 
   // ---- delivery ------------------------------------------------------------
