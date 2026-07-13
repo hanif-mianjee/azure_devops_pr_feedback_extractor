@@ -1,0 +1,250 @@
+# Chrome Web Store Publishing Guide
+
+Everything needed to publish **Azure DevOps PR Feedback to Markdown** on the Chrome Web Store. Copy-paste the values below into the Developer Dashboard.
+
+Repo: <https://github.com/hanif-mianjee/azure_devops_pr_feedback_extractor>
+
+---
+
+## Table of Contents
+1. [Pre-Publishing Checklist](#pre-publishing-checklist)
+2. [Developer Account](#developer-account)
+3. [Store Listing](#store-listing)
+4. [Privacy](#privacy)
+5. [Distribution](#distribution)
+6. [Required Assets](#required-assets)
+7. [Packaging & Submitting](#packaging--submitting)
+8. [SEO / Discoverability](#seo--discoverability)
+
+---
+
+## Pre-Publishing Checklist
+
+- [ ] Register a Chrome Web Store developer account ($5 one-time)
+- [ ] Store images are generated (`cd store-assets && npm install && npm run build`)
+- [ ] Privacy policy is hosted (GitHub Pages: `docs/privacy.html`)
+- [ ] Extension tested unpacked (install + update open the welcome page; button works on the Files view)
+- [ ] `extension/` zipped for upload (see [Packaging](#packaging--submitting))
+
+---
+
+## Developer Account
+
+| Field | Value |
+|-------|-------|
+| Registration fee | $5 USD (one-time) |
+| Publisher name | Hanif Mianjee |
+| Max published items | 20 per account |
+
+---
+
+## Store Listing
+
+### Extension name (max 75 chars)
+```
+Azure DevOps PR Feedback to Markdown — Export for AI
+```
+**Alternatives** (all keyword-front-loaded):
+- `Export PR Feedback for Azure DevOps (AI-ready Markdown)`
+- `PR Review Feedback Exporter — Azure DevOps to Markdown`
+
+### Short name (max 12 chars)
+```
+PR Feedback
+```
+
+### Summary (max 132 chars)
+```
+One-click export of Azure DevOps PR review comments, code & suggestions to Markdown — ready for your AI coding agent.
+```
+
+### Detailed description
+```
+Turn Azure DevOps pull request review feedback into AI-ready Markdown — in one click.
+
+THE PROBLEM
+Handing PR review feedback to an AI coding agent (GitHub Copilot, Cursor, Claude, ChatGPT) means manually copying every comment, one at a time: the file path, the line numbers, the highlighted code, any code suggestions, the comment, and every reply. Across a dozen threads that is slow and error-prone — and Azure DevOps has no built-in export. Resolved comments are even hidden from view.
+
+THE SOLUTION
+This extension adds an “Export feedback” button to your pull request header. Click it and the entire code review is scraped into a single, clean Markdown document — copied to your clipboard AND downloaded as a .md file — ready to paste into your AI agent so it can implement the changes.
+
+WHAT YOU GET (per thread)
+• Exact file path
+• Line number and range
+• The highlighted code, with +/- diff markers and line numbers
+• Code suggestions (Azure DevOps “Suggested change” blocks)
+• The original comment and every reply
+• Author names and timestamps
+• Code blocks preserved verbatim (fences + language intact)
+
+UNRESOLVED — OR EVERYTHING
+• Main button: export unresolved (Active / Pending) threads
+• Dropdown: export ALL threads, including Resolved, Closed, Fixed and Won’t Fix
+• Collapsed and resolved threads are expanded automatically before exporting
+
+PRIVATE BY DESIGN
+• No account, no sign-in, no API key
+• No servers — everything runs locally in your browser
+• No data collection, no tracking, no analytics
+• Requests no special permissions beyond running on your Azure DevOps pages
+
+HOW TO USE
+1. Open your pull request and go to the Files tab (all changes)
+2. Click “Export feedback” (or the dropdown for “Export all”)
+3. Paste the Markdown into your AI coding agent
+
+Perfect for developers who use AI coding assistants to work through code review feedback on Azure DevOps and Azure Repos.
+
+Open source: https://github.com/hanif-mianjee/azure_devops_pr_feedback_extractor
+```
+
+### Category
+```
+Developer Tools
+```
+
+### Language
+```
+English
+```
+
+### Homepage URL
+```
+https://hanif-mianjee.github.io/azure_devops_pr_feedback_extractor/
+```
+
+### Support URL
+```
+https://github.com/hanif-mianjee/azure_devops_pr_feedback_extractor/issues
+```
+
+### Mature content
+```
+No
+```
+
+---
+
+## Privacy
+
+### Single purpose description
+```
+This extension has one purpose: to export the review feedback on an Azure DevOps pull request to a Markdown file. On a pull request’s Files view it adds an “Export feedback” button that reads the review comment threads already rendered on the page — file path, line numbers, highlighted code, code suggestions, comments and replies — and produces a single Markdown document that is copied to the clipboard and downloaded, so the user can hand it to an AI coding assistant.
+```
+
+### Permission justifications
+
+The manifest declares **no `permissions` and no `host_permissions`**. It only runs a content script on Azure DevOps hosts via `content_scripts.matches`. Chrome surfaces those match patterns as host permissions:
+
+**`https://*.visualstudio.com/*` and `https://dev.azure.com/*`**
+```
+The content script must run on Azure DevOps / Azure Repos pull request pages to add the “Export feedback” button and read the review comment threads rendered on the page. These are the only domains where Azure DevOps pull requests are hosted. The extension does not run anywhere else and sends no data off the page.
+```
+
+There is **no** `tabs`, `storage`, `scripting`, `activeTab`, or `downloads` permission. The welcome page is opened with `chrome.tabs.create` (no permission required) and downloads use a standard anchor element.
+
+### Remote code
+```
+No, I am not using remote code. All JavaScript is bundled in the extension package. Nothing is fetched or eval’d at runtime.
+```
+
+### Data usage — does your extension collect user data?
+```
+No.
+```
+The extension reads the page the user is already viewing and produces a Markdown file locally. It transmits nothing, stores nothing remotely, and has no analytics.
+
+| Data type | Collected? |
+|-----------|-----------|
+| PII, health, financial, authentication | No |
+| Personal communications | No (PR text is processed locally into a file the user downloads; never transmitted) |
+| Location, web history, user activity | No |
+| Website content | No (read locally, written to a local file only) |
+
+**Certifications** (check all): data usage is accurate; complies with Developer Program Policies / Limited Use; does not sell data; does not use data for unrelated purposes; not used for creditworthiness/lending.
+
+### Privacy policy URL
+```
+https://hanif-mianjee.github.io/azure_devops_pr_feedback_extractor/privacy.html
+```
+
+---
+
+## Distribution
+
+| Field | Value |
+|-------|-------|
+| Pricing | Free |
+| In-app purchases | No |
+| Visibility | Public (use Unlisted for beta) |
+| Regions | All regions |
+
+---
+
+## Required Assets
+
+All generated by `store-assets/build-assets.js` (`npm run build`). Chrome wants **24-bit PNG, no alpha, square corners, full bleed** for screenshots/tiles.
+
+### Store icon
+| Size | File |
+|------|------|
+| 128×128 | `extension/icon128.png` |
+
+(16/32/48 are bundled in the extension via the manifest.)
+
+### Screenshots (1280×800) — upload up to 5, in this order
+| # | File | Shows |
+|---|------|-------|
+| 1 | `store-assets/screenshot-1-hero.png` | Value prop: PR feedback → AI-ready Markdown |
+| 2 | `store-assets/screenshot-2-button.png` | The one-click split button + dropdown |
+| 3 | `store-assets/screenshot-6-full-export.png` | A full multi-thread Markdown export |
+| 4 | `store-assets/screenshot-4-ai.png` | Handing it to an AI coding agent |
+| 5 | `store-assets/screenshot-5-how.png` | How it works + feature list |
+
+_(`screenshot-3-markdown.png` is an alternative single-thread close-up.)_
+
+### Promotional tiles
+| Type | Size | File |
+|------|------|------|
+| Small tile (required) | 440×280 | `store-assets/promo-small-440x280.png` |
+| Marquee (optional, for featuring) | 1400×560 | `store-assets/promo-marquee-1400x560.png` |
+
+---
+
+## Packaging & Submitting
+
+Zip the **contents** of `extension/` (not the parent folder):
+
+```bash
+cd extension
+zip -r ../pr-feedback-extractor-v1.0.0.zip . -x "*.DS_Store" "icon.svg"
+```
+
+Then in the [Developer Dashboard](https://chrome.google.com/webstore/devconsole):
+1. **Add new item** → upload the zip.
+2. Fill in the **Store listing** and **Privacy** fields from this document.
+3. Upload the icon, screenshots, and promo tiles.
+4. Set **Distribution** to Free / Public / All regions.
+5. **Submit for review.**
+
+| Stage | Duration |
+|-------|----------|
+| Review | 1–3 business days (typical) |
+| After approval | 30 days to publish before the draft reverts |
+
+---
+
+## SEO / Discoverability
+
+Chrome Web Store search weights the **name** and **description** most. This listing front-loads the terms people actually search:
+
+- **Primary keywords:** `Azure DevOps`, `pull request`, `PR feedback`, `PR comments`, `code review`, `export`, `Markdown`, `AI`.
+- **Long-tail:** “export azure devops pr comments”, “azure devops code review to markdown”, “pr feedback for copilot / cursor / claude”, “azure repos review export”.
+
+Tips:
+- Keep the **name** keyword-rich (done) and the **summary** benefit-first (done).
+- Repeat core keywords naturally in the first 2 lines of the description (the store previews them).
+- Ship **5 screenshots** and the **marquee** — listings with full media rank and convert better.
+- Link the GitHub repo and GitHub Pages site (backlinks + credibility).
+- Encourage early ratings/reviews — they strongly affect ranking.
+- Do **not** put trademarks (Copilot, Cursor, Claude) in the name; using them in the description as compatibility/use-cases is fine.

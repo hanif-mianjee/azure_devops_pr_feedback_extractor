@@ -1,8 +1,11 @@
-# Azure DevOps PR Feedback Exporter
+# Azure DevOps PR Feedback to Markdown
 
 A minimal Chrome extension (Manifest V3) that adds an **Export feedback** button to
 Azure DevOps pull requests and downloads all review comments as a single Markdown
-file — ready to hand to Copilot or any coding agent.
+file — ready to hand to your AI coding agent.
+
+> This is the unpacked extension. For the project overview, screenshots, and the
+> Chrome Web Store publishing guide, see the [repository root](../README.md).
 
 Each thread is exported with:
 
@@ -19,8 +22,11 @@ Each thread is exported with:
 2. Toggle **Developer mode** on (top-right).
 3. Click **Load unpacked** and select this `extension/` folder.
 4. Open any Azure DevOps pull request, e.g.
-   `https://the-yield.visualstudio.com/ASA/_git/weathersources/pullrequest/67831?_a=files`.
+   `https://dev.azure.com/<org>/<project>/_git/<repo>/pullrequest/<id>?_a=files`.
    The **Export feedback** split button appears in the PR header, next to *Approve*.
+
+On install and after every update, a **welcome page** opens automatically with a quick
+walkthrough.
 
 The content script matches `https://*.visualstudio.com/*` and `https://dev.azure.com/*`
 and only activates on `/pullrequest/<id>` pages. No special permissions are requested.
@@ -38,7 +44,7 @@ on the Overview tab.
 | View | URL | Result |
 |---|---|---|
 | **All files** (recommended) | `…?_a=files` | Full export: file path + line/range + highlighted code + comments |
-| **Single file** | `…?_a=files&path=/lib/gfs.py` | File path + comments/replies. Line & highlighted code are **not** captured here — the single-file view renders the diff in a Monaco editor without the line-row markup. |
+| **Single file** | `…?_a=files&path=/src/app.ts` | File path + comments/replies. Line & highlighted code are **not** captured here — the single-file view renders the diff in a Monaco editor without the line-row markup. |
 | **Overview** | `…/pullrequest/<id>` | Button disabled |
 
 **Use the all-files view** (click *Files*, don't drill into one file) for the complete
@@ -69,6 +75,9 @@ virtualized (scrolled off-screen). Scroll through the diff so they render, then 
 
 ## Files
 
-- `manifest.json` — MV3 manifest (content script only, no permissions).
+- `manifest.json` — MV3 manifest (content script + background worker, no permissions).
 - `content.js` — auto-detects the PR page, injects the split button, and does the scraping
   + Markdown conversion.
+- `background.js` — service worker; opens `welcome.html` on install/update.
+- `welcome.html` / `welcome.js` — animated post-install welcome & how-to page.
+- `welcome-*.png`, `icon*.png`, `icon.svg` — welcome-page imagery and extension icons.

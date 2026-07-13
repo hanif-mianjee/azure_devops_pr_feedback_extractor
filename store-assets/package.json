@@ -1,0 +1,12 @@
+{
+  "name": "adops-pr-feedback-store-assets",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Chrome Web Store screenshot & promo-tile generator (SVG -> PNG via sharp).",
+  "scripts": {
+    "build": "node build-assets.js"
+  },
+  "devDependencies": {
+    "sharp": "^0.33.0"
+  }
+}

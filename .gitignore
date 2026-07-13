@@ -1,1 +1,13 @@
+# dependencies
+node_modules/
+store-assets/node_modules/
+
+# os / editor
 .DS_Store
+*.log
+
+# packaged builds
+*.zip
+
+# local test fixture — contains REAL PR review data (names/emails). Do not publish.
+pull_request.html
