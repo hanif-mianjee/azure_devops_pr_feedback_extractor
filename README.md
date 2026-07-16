@@ -7,7 +7,7 @@
 ### Export every pull-request review comment — code highlights, suggestions & replies — to Markdown in **one click**, with **AI agent instructions built in**.
 
 [![Website](https://img.shields.io/badge/Website-Live-3a9bef?logo=github)](https://hanif-mianjee.github.io/azure_devops_pr_feedback_extractor/)
-[![Chrome Web Store](https://img.shields.io/badge/Chrome_Web_Store-Install-0a63c9?logo=googlechrome&logoColor=white)](#-install)
+[![Chrome Web Store](https://img.shields.io/badge/Chrome_Web_Store-Install-22C55E?logo=googlechrome&logoColor=white)](https://chromewebstore.google.com/detail/azure-devops-pr-feedback/apkmhfmedjpoofogdkbhidmmalccpoil)
 [![Manifest V3](https://img.shields.io/badge/Manifest-V3-3a9bef)](extension/manifest.json)
 [![No data collected](https://img.shields.io/badge/Privacy-No_data_collected-1a7f37)](#-privacy)
 [![License: MIT](https://img.shields.io/badge/License-MIT-5c6b7a)](LICENSE)
@@ -67,7 +67,8 @@ This extension adds an **“Export feedback”** button to your PR header. Click
 ## 📦 Install
 
 ### From the Chrome Web Store
-> _Coming soon_ — see [`CHROME_STORE_PUBLISHING_GUIDE.md`](CHROME_STORE_PUBLISHING_GUIDE.md).
+
+**[➕ Add to Chrome](https://chromewebstore.google.com/detail/azure-devops-pr-feedback/apkmhfmedjpoofogdkbhidmmalccpoil)** — install in one click (works in Chrome and Edge). Chrome keeps it updated automatically.
 
 ### Unpacked (developer mode)
 1. Download / clone this repo.

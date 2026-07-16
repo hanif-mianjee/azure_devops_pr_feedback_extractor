@@ -2,6 +2,8 @@
 
 Everything needed to publish **Azure DevOps PR Feedback to Markdown** on the Chrome Web Store. Copy-paste the values below into the Developer Dashboard.
 
+✅ **Published & live:** <https://chromewebstore.google.com/detail/azure-devops-pr-feedback/apkmhfmedjpoofogdkbhidmmalccpoil>
+
 Repo: <https://github.com/hanif-mianjee/azure_devops_pr_feedback_extractor>
 
 ---
