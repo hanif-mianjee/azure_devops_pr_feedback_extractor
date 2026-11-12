@@ -27,7 +27,7 @@ Your AI agent wrote the code in minutes — then reviewers left a dozen comments
 - any **code suggestions**,
 - the **comment** itself and **every reply** in the thread.
 
-Across a dozen threads and several files that's slow, error-prone, and easy to get wrong — and Azure DevOps has **no built-in export**. Resolved comments are even collapsed out of view.
+Across a dozen threads and several files that's slow, error-prone, and easy to get wrong — and Azure DevOps has **no built-in export**. Files and resolved comments are collapsed out of view, and comments on lines between diff hunks don't show in the Files diff at all.
 
 ## ✨ The solution
 
@@ -44,7 +44,9 @@ This extension adds an **“Export feedback”** button to your PR header. Click
 - **Built-in AI agent instructions** — every export opens with a short brief telling the agent to deep-analyze first, act only on **Active** threads (resolved/closed are kept as context), change only what makes sense, keep docs in sync, and reply with a one-line summary per comment. Paste as-is.
 - **One-click export** — a native-looking split button right in the PR header.
 - **Unresolved, or everything** — main button exports Active/Pending threads; the dropdown exports **all**, including **Resolved, Closed, Fixed & Won’t Fix**.
-- **Auto-expands** collapsed & resolved threads before scraping, so nothing is missed.
+- **Works from the Overview or Files tab** — both give the complete export.
+- **Finds every comment** — opens collapsed files and collapsed/resolved threads, scrolls the whole review, and reaches comments on lines folded between diff hunks. No manual expanding or scrolling.
+- **PR-level (general) comments included** — feedback on the pull request as a whole, not just on files.
 - **Loses nothing** — per thread you get the exact **file path**, **line number/range**, the **highlighted diff** (with `+`/`−` markers), **code suggestions**, the **original comment** and **all replies**, with **authors & timestamps**.
 - **Code blocks preserved verbatim** (fences + language intact).
 - **Clipboard + `.md` download**, every time.
@@ -82,11 +84,11 @@ Works on `https://*.visualstudio.com/*` and `https://dev.azure.com/*`.
 
 ## 🚀 Usage
 
-1. Open your pull request and go to the **Files** tab (all changes).
+1. Open your pull request on the **Overview** tab (or the **Files** tab).
 2. Click **Export feedback** — or the **▾** for **Export all** (includes resolved threads).
 3. The Markdown is on your clipboard and downloaded as `pr-feedback-<id>.md`. Paste it into your AI coding agent.
 
-> **Tip:** the button only activates on the Files view (`?_a=files`) and is disabled on the Overview tab. For full line + code context, use the **all-files** view rather than a single-file view.
+> **Tip:** both tabs give the complete export, including **PR-level (general) comments**. From the **Files** tab the extension briefly opens the Overview tab to read every thread (including ones on lines folded between diff hunks, which never render in the diff), comes back, expands every collapsed file, and follows any file's *"N other comment(s)"* link it still needs. Starting from **Overview** skips all that and is faster.
 
 ### What an export looks like
 
@@ -103,6 +105,13 @@ I have received code review feedback on this pull request; the threads are below
 4. **Change only what makes sense.** If a suggestion should not be applied, skip it and give a clear reason instead.
 5. **Keep docs and code comments in sync.** If any logic changes, update the documentation and the surrounding code comments to match.
 6. **When done, reply with a one-line, non-technical summary per addressed comment** (what was changed, or why it was skipped) so I can post it back to the reviewer.
+
+---
+
+## General comment  ·  Active
+
+**Priya Patel** — 2026-05-12T00:41Z
+> Please add a test for the retry path before merging.
 
 ---
 
@@ -127,13 +136,13 @@ I have received code review feedback on this pull request; the threads are below
 
 ## 🔒 Privacy
 
-This extension is **100% local**. It reads the PR page you’re already viewing, builds Markdown in your browser, and copies/downloads it. It requests **no permissions**, has **no servers**, collects **no data**, and includes **no tracking or analytics**. See [`docs/privacy.html`](docs/privacy.html).
+This extension is **100% local**. It reads the PR page you’re viewing (opening collapsed files and the PR’s own tabs for you, as you would by hand), builds Markdown in your browser, and copies/downloads it. It requests **no permissions**, has **no servers**, collects **no data**, and includes **no tracking or analytics**. See [`docs/privacy.html`](docs/privacy.html).
 
 ---
 
 ## 🛠️ How it works
 
-A content script ([`extension/content.js`](extension/content.js)) detects Azure DevOps PR pages, injects the split button into the header, expands collapsed/resolved discussion threads, then walks the rendered DOM to reconstruct each thread as Markdown (file path, line range, diff, suggestions, comments & replies). A tiny service worker ([`extension/background.js`](extension/background.js)) opens the welcome page on install/update. No build step — it’s plain JavaScript.
+A content script ([`extension/content.js`](extension/content.js)) detects Azure DevOps PR pages, injects the split button into the header, sweeps the Overview feed (and, from the Files tab, the Files pane too — expanding collapsed files and collapsed/resolved threads, and harvesting threads as the virtualized lists render them), then walks the rendered DOM to reconstruct each thread as Markdown (file path, line range, diff, suggestions, comments & replies). A tiny service worker ([`extension/background.js`](extension/background.js)) opens the welcome page on install/update. No build step — it’s plain JavaScript.
 
 ---
 
@@ -149,6 +158,7 @@ extension/            # the unpacked extension (load this in Chrome)
 store-assets/         # Chrome Web Store screenshots + promo tiles
   build-assets.js     # regenerate all store images (SVG -> PNG via sharp)
 docs/                 # GitHub Pages landing site
+CLAUDE.md             # project notes for AI coding agents (architecture, ADO DOM, gotchas)
 ```
 
 Regenerate the store screenshots and promo tiles:
@@ -158,6 +168,22 @@ cd store-assets
 npm install
 npm run build
 ```
+
+---
+
+## 📝 Changelog
+
+### 1.2.0
+
+- Export from the **Overview** tab — it lists every thread.
+- **Files** tab export is now complete: it expands every collapsed file (scrolling the whole pane), reads the Overview for threads the diff can't show, and follows a file's *"N other comment(s)"* link when needed.
+- **PR-level (general) comments** are exported.
+- Line numbers now match the PR's version of the file (comments on unchanged lines used to show the old file's numbers).
+- Threads are ordered by file and line; the export warns when something could not be found or read.
+
+### 1.1.0
+
+- Built-in AI agent instructions, welcome page, Chrome Web Store release.
 
 ---
 

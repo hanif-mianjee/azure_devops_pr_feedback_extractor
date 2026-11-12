@@ -6,8 +6,14 @@ store-assets/node_modules/
 .DS_Store
 *.log
 
+# python caches (from the .claude design-skill scripts)
+__pycache__/
+*.pyc
+
 # packaged builds
 *.zip
 
-# local test fixture — contains REAL PR review data (names/emails). Do not publish.
-pull_request.html
+# Saved Azure DevOps page snapshots used as local test fixtures (e.g. pull_request.html).
+# They contain REAL PR review data (names/emails) — never commit them. The real
+# pages live in docs/ and extension/, so ignoring root-level HTML is safe.
+/*.html

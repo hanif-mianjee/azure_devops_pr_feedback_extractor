@@ -25,7 +25,7 @@ Repo: <https://github.com/hanif-mianjee/azure_devops_pr_feedback_extractor>
 - [ ] Register a Chrome Web Store developer account ($5 one-time)
 - [ ] Store images are generated (`cd store-assets && npm install && npm run build`)
 - [ ] Privacy policy is hosted (GitHub Pages: `docs/privacy.html`)
-- [ ] Extension tested unpacked (install + update open the welcome page; button works on the Files view)
+- [ ] Extension tested unpacked (install + update open the welcome page; button works on the Overview and Files tabs)
 - [ ] `extension/` zipped for upload (see [Packaging](#packaging--submitting))
 
 ---
@@ -65,7 +65,7 @@ Export Azure DevOps PR review comments, diffs & suggestions to AI-ready Markdown
 Turn Azure DevOps pull request review feedback into AI-ready Markdown — in one click, with instructions for your AI agent built in.
 
 THE PROBLEM
-Your AI agent (GitHub Copilot, Cursor, Claude, ChatGPT) wrote the code in minutes — then reviewers left twenty comments across a dozen files. Handing that feedback back to the agent means manually copying every thread, one comment at a time: the file path, the line numbers, the highlighted code, any code suggestions, the comment, and every reply. That is slow and error-prone — and Azure DevOps has no built-in export. Resolved comments are even hidden from view.
+Your AI agent (GitHub Copilot, Cursor, Claude, ChatGPT) wrote the code in minutes — then reviewers left twenty comments across a dozen files. Handing that feedback back to the agent means manually copying every thread, one comment at a time: the file path, the line numbers, the highlighted code, any code suggestions, the comment, and every reply. That is slow and error-prone — and Azure DevOps has no built-in export. Files and resolved comments are collapsed out of view, and comments on lines between diff hunks don’t even show in the Files diff.
 
 THE SOLUTION
 This extension adds an “Export feedback” button to your pull request header. Click it and the entire code review is scraped into a single, clean Markdown document — copied to your clipboard AND downloaded as a .md file. Paste it into your AI agent as-is and the review implements itself.
@@ -87,11 +87,16 @@ WHAT YOU GET (per thread)
 • The original comment and every reply
 • Author names and timestamps
 • Code blocks preserved verbatim (fences + language intact)
+• PR-level (general) comments, not just comments on files
+
+NEVER MISS A COMMENT
+• Works from the Overview or Files tab — both give the complete export
+• Every collapsed file and collapsed/resolved thread is opened automatically — no manual expanding or scrolling
+• Finds comments on lines hidden between diff hunks, which the Files diff never shows
 
 UNRESOLVED — OR EVERYTHING
 • Main button: export unresolved (Active / Pending) threads
 • Dropdown: export ALL threads, including Resolved, Closed, Fixed and Won’t Fix
-• Collapsed and resolved threads are expanded automatically before exporting
 
 PRIVATE BY DESIGN
 • No account, no sign-in, no API key
@@ -100,7 +105,7 @@ PRIVATE BY DESIGN
 • Requests no special permissions beyond running on your Azure DevOps pages
 
 HOW TO USE
-1. Open your pull request and go to the Files tab (all changes)
+1. Open your pull request (the Overview tab lists every thread; the Files tab works too)
 2. Click “Export feedback” (or the dropdown for “Export all”)
 3. Paste the Markdown into your AI coding agent
 
@@ -140,7 +145,7 @@ No
 
 ### Single purpose description
 ```
-This extension has one purpose: to export the review feedback on an Azure DevOps pull request to a Markdown file. On a pull request’s Files view it adds an “Export feedback” button that reads the review comment threads already rendered on the page — file path, line numbers, highlighted code, code suggestions, comments and replies — and produces a single Markdown document that is copied to the clipboard and downloaded, so the user can hand it to an AI coding assistant.
+This extension has one purpose: to export the review feedback on an Azure DevOps pull request to a Markdown file. On a pull request’s Overview or Files tab it adds an “Export feedback” button that expands the collapsed files and threads on the page and reads the review comment threads rendered there — file path, line numbers, highlighted code, code suggestions, comments and replies — and produces a single Markdown document that is copied to the clipboard and downloaded, so the user can hand it to an AI coding assistant.
 ```
 
 ### Permission justifications
@@ -228,7 +233,7 @@ Zip the **contents** of `extension/` (not the parent folder):
 
 ```bash
 cd extension
-zip -r ../pr-feedback-extractor-v1.1.0.zip . -x "*.DS_Store" "icon.svg"
+zip -r ../pr-feedback-extractor-v1.2.0.zip . -x "*.DS_Store" "icon.svg"
 ```
 
 Then in the [Developer Dashboard](https://chrome.google.com/webstore/devconsole):
@@ -242,6 +247,25 @@ Then in the [Developer Dashboard](https://chrome.google.com/webstore/devconsole)
 |-------|----------|
 | Review | 1–3 business days (typical) |
 | After approval | 30 days to publish before the draft reverts |
+
+### Publishing an update (the listing is already live)
+
+1. Bump `"version"` in `extension/manifest.json` (the store rejects a package whose version isn't higher than the live one), and add a line for it to `WHATS_NEW` in `extension/welcome.js`.
+2. If any copy or image changed, update the listing fields from this document and re-upload the regenerated images (`cd store-assets && npm run build`).
+3. Zip as above, then in the Developer Dashboard open the item → **Package** → **Upload new package**.
+4. **Submit for review.** Existing users get the update automatically once it is approved; the welcome page opens for them with the what's-new line.
+
+### Release notes — 1.2.0
+
+Use for the GitHub release / dashboard notes:
+
+```text
+• Export from the Overview tab — it lists every thread
+• Files tab export is now complete: every collapsed file is expanded automatically, and comments on lines hidden between diff hunks are found too
+• PR-level (general) comments are included
+• Line numbers match the PR's version of the file
+• The export warns when something could not be found or read
+```
 
 ---
 

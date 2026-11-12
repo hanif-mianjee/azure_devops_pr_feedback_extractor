@@ -201,7 +201,7 @@ function ss1() {
 function ss2() {
   let s = page(1280, 800);
   s += T(80, 96, 'One button, right in your pull request header', { size: 40, weight: 800, fill: C.ink });
-  s += T(80, 140, 'Active on the Files view. Choose unresolved only — or everything, including resolved threads.', { size: 20, fill: C.sub });
+  s += T(80, 140, 'Works on the Overview and Files tabs. Choose unresolved only — or everything, incl. resolved.', { size: 20, fill: C.sub });
 
   const hx = 80, hy = 200, hw = 1120, hh = 380;
   s += card(hx, hy, hw, hh, 16);
@@ -236,7 +236,7 @@ function ss2() {
 
   // helper strip
   s += T(hx + 32, hy + hh - 52, 'Copies to your clipboard AND downloads a .md file.', { size: 16, weight: 700, fill: C.ink });
-  s += T(hx + 32, hy + hh - 28, 'Automatically expands collapsed & resolved threads before exporting.', { size: 14, fill: C.sub });
+  s += T(hx + 32, hy + hh - 28, 'Opens every collapsed file & thread for you — no comment is missed.', { size: 14, fill: C.sub });
 
   // export button + dropdown (drawn LAST, on top)
   s += eb.svg;
@@ -334,7 +334,7 @@ function ss5() {
   s += T(80, 96, 'Three steps. Zero setup.', { size: 40, weight: 800, fill: C.ink });
   s += T(80, 140, 'No account, no API key, no config — and no data ever leaves your browser.', { size: 20, fill: C.sub });
   const steps = [
-    ['01', 'Open the Files view', 'Go to your PR and open the Files tab (all changes).'],
+    ['01', 'Open your pull request', 'Overview or Files tab — every comment is found.'],
     ['02', 'Click Export feedback', 'Pick unresolved only, or all threads incl. resolved.'],
     ['03', 'Paste into your AI agent', 'Instructions are built in — paste as-is, no prompt to write.']
   ];
@@ -351,7 +351,7 @@ function ss5() {
   const feats = [
     'Built-in AI agent instructions', 'File path + line number & range',
     'Highlighted diff (+/-)', 'Code suggestions',
-    'Comment + all replies', 'Author & timestamp',
+    'Every comment & reply, with author', 'PR-level (general) comments',
     'Resolved / Closed threads too', 'Clipboard + .md download'
   ];
   feats.forEach((f, i) => {

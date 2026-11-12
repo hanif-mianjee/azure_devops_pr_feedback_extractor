@@ -25,11 +25,11 @@ thread is exported with:
 2. Toggle **Developer mode** on (top-right).
 3. Click **Load unpacked** and select this `extension/` folder.
 4. Open any Azure DevOps pull request, e.g.
-   `https://dev.azure.com/<org>/<project>/_git/<repo>/pullrequest/<id>?_a=files`.
+   `https://dev.azure.com/<org>/<project>/_git/<repo>/pullrequest/<id>`.
    The **Export feedback** split button appears in the PR header, next to *Approve*.
 
 On install and after every update, a **welcome page** opens automatically with a quick
-walkthrough.
+walkthrough (after an update it also says what's new — see `WHATS_NEW` in `welcome.js`).
 
 The content script matches `https://*.visualstudio.com/*` and `https://dev.azure.com/*`
 and only activates on `/pullrequest/<id>` pages. No special permissions are requested.
@@ -41,40 +41,70 @@ and only activates on `/pullrequest/<id>` pages. No special permissions are requ
 
 ### Which view to use
 
-The button is only **active on the Files diff view** (`?_a=files`) and is shown **disabled**
-on the Overview tab.
+The button is **active on the Overview and Files tabs** and shown **disabled** on the
+others (Updates, Commits).
 
 | View | URL | Result |
 |---|---|---|
-| **All files** (recommended) | `…?_a=files` | Full export: file path + line/range + highlighted code + comments |
-| **Single file** | `…?_a=files&path=/src/app.ts` | File path + comments/replies. Line & highlighted code are **not** captured here — the single-file view renders the diff in a Monaco editor without the line-row markup. |
-| **Overview** | `…/pullrequest/<id>` | Button disabled |
+| **Overview** | `…/pullrequest/<id>` | **Every** thread: file path + line/range + highlighted code + comments, plus PR-level comments and threads on lines outside the diff hunks |
+| **All files** | `…?_a=files` | The same complete export: it briefly opens the **Overview** tab to read every thread, comes back, expands every collapsed file and reads the diff, and opens any file's *"N other comment(s)"* view it still needs |
+| **Single file** | `…?_a=files&path=/src/app.ts` | Same as All files, but you return to the all-files view afterwards |
 
-**Use the all-files view** (click *Files*, don't drill into one file) for the complete
-export with code context.
+Both give the complete export. Starting from **Overview** is faster — no tab switching and
+no file expanding.
 
 Either action copies the Markdown to your clipboard **and** downloads it as
-`pr-feedback-<PRid>.md` (or `-all.md`). Open the console to see the Markdown logged too.
+`pr-feedback-<PRid>.md` (or `-all.md`). Open the console to see the Markdown logged too,
+plus a short log line per tab (files found / expanded, threads collected).
 
-### Resolved threads are expanded automatically
+### Everything collapsed is expanded automatically
 
-Resolved/collapsed threads render only as a small **avatar button**
-(`repos-editor-discussion-expand`). Before scraping, the extension **clicks every one of
-them** (looping until none remain) so their full content renders — that's why the button
-briefly shows *Expanding…*. So **Export all** captures Resolved / Closed / Fixed / Won't
-Fix threads without any manual step.
+Before reading anything, the extension **sweeps the tab top to bottom** — the button shows
+*Scanning Overview… N%* / *Scanning files… N%* — and at every step:
 
-## Important: run it on the Files view, expanded
+- **Files tab:** clicks every **collapsed file card** (Azure DevOps collapses most files by
+  default), so no manual expanding or scrolling is needed. The scroll pane is looked up at
+  every step, because it often only becomes scrollable once the files are expanded. If any
+  files were expanded, the pane is swept a second time to catch diffs that were still
+  loading on the first pass.
+- **Both tabs:** clicks every collapsed thread **avatar button**
+  (`repos-editor-discussion-expand`) so resolved threads render — **Export all** captures
+  Resolved / Closed / Fixed / Won't Fix without any manual step.
+- Harvests the threads that rendered. Azure DevOps **virtualizes** both lists (rows unmount
+  once scrolled away), so threads are collected as the sweep passes them and merged —
+  a thread seen on both tabs appears once.
 
-Azure DevOps **virtualizes** the diff — only files/threads currently rendered are in the
-page DOM. Before exporting:
+Your scroll position is restored afterwards; expanded files stay expanded.
 
-- Use the **Files** tab (it has the file/line/code context the Overview tab lacks).
-- **Expand all files** so their threads (and the collapsed avatars) are present in the DOM.
-- The extension then auto-expands every collapsed avatar it finds.
+### PR-level (general) comments
 
-If the button reports fewer threads than the header's comment count, some were still
-virtualized (scrolled off-screen). Scroll through the diff so they render, then retry.
+Comments on the pull request as a whole (not on a file) are exported as
+`## General comment` sections, listed first. They only appear on the **Overview** tab,
+which is why a Files-tab export reads it too.
+
+### Why the Files tab also reads the Overview
+
+A thread anchored to lines that sit in a folded "…" region between diff hunks has no
+place to render in the Files diff, and that region has no control to unfold it — the
+file's card only shows an info bar: *"N other comment(s)"*. PR-level comments never
+appear there either. So a Files-tab export:
+
+1. Opens the **Overview** tab and reads every thread (with line numbers and code).
+2. Returns to **Files**, expands every file and reads the diff.
+3. For any card still showing *"N other comment(s)"* whose threads were not found yet,
+   follows that link to the file's single-file view (which shows every thread of the
+   file), reads it, and returns to all files via the repository root in the file tree.
+   Threads read only this way have no line number (that view doesn't expose one).
+
+Each step falls back safely: if a tab or link can't be opened, or would reload the page
+instead of switching in place, it is skipped (a reload is cancelled) and the export
+continues with what it has. The file tree lists every file thread, so when it lists more
+than were found, the export adds a ⚠️ note at the top and the button shows
+*Exported N ⚠*; if the Overview couldn't be read, a note says general comments are not
+included. The console shows a `[PR feedback]` line per step.
+
+On the Overview tab, make sure the activity filter is set to **Show everything** — threads
+it hides are not on the page.
 
 ## Files
 

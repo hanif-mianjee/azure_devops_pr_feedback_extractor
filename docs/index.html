@@ -304,7 +304,7 @@
 <section><div class="wrap reveal">
   <p class="kicker">the problem</p>
   <h2>Twenty review comments on AI-generated code. Now what?</h2>
-  <p class="sub">You shipped the PR with an AI agent in minutes — then reviewers left feedback across a dozen files. Handing it back to the agent means rebuilding every thread by hand: Azure DevOps has no export, and resolved threads are collapsed out of view.</p>
+  <p class="sub">You shipped the PR with an AI agent in minutes — then reviewers left feedback across a dozen files. Handing it back to the agent means rebuilding every thread by hand: Azure DevOps has no export, files and resolved threads are collapsed out of view, and some comments hide between diff hunks.</p>
   <div class="diff">
     <div class="winbar"><span class="d"></span><span class="d"></span><span class="d"></span><span class="t">your-workflow.diff</span></div>
     <div class="dl ctx"><span class="sign"> </span>for each of the 20 review threads:</div>
@@ -312,7 +312,8 @@
     <div class="dl del"><span class="sign">−</span>copy the highlighted code the reviewer selected</div>
     <div class="dl del"><span class="sign">−</span>copy any code suggestions</div>
     <div class="dl del"><span class="sign">−</span>copy the comment… and every reply</div>
-    <div class="dl del"><span class="sign">−</span>expand resolved threads you forgot were hidden</div>
+    <div class="dl del"><span class="sign">−</span>expand every collapsed file and resolved thread</div>
+    <div class="dl del"><span class="sign">−</span>hunt for comments hidden between diff hunks</div>
     <div class="dl add"><span class="sign">+</span>click “Export feedback” — once</div>
   </div>
 </div></section>
@@ -322,8 +323,8 @@
   <h2 class="reveal">Three steps, zero setup</h2>
   <p class="sub reveal">No account, no API key, no config file. Install it and it’s ready on every pull request.</p>
   <div class="grid3">
-    <div class="step reveal"><span class="n">01</span><h3>Open the Files view</h3><p>Go to your pull request and open the <b>Files</b> tab (all changes). The button appears in the PR header.</p></div>
-    <div class="step reveal"><span class="n">02</span><h3>Click “Export feedback”</h3><p>The main button exports unresolved threads; the <kbd>▾</kbd> dropdown exports <b>all</b> — including Resolved, Closed, Fixed &amp; Won’t Fix.</p></div>
+    <div class="step reveal"><span class="n">01</span><h3>Open your pull request</h3><p>Stay on the <b>Overview</b> tab — it lists every thread. The button appears in the PR header (it works on the <b>Files</b> tab too).</p></div>
+    <div class="step reveal"><span class="n">02</span><h3>Click “Export feedback”</h3><p>The main button exports unresolved threads; the <kbd>▾</kbd> dropdown exports <b>all</b> — including Resolved, Closed, Fixed &amp; Won’t Fix. Collapsed files and threads are opened for you.</p></div>
     <div class="step reveal"><span class="n">03</span><h3>Paste into your AI agent</h3><p>The Markdown lands on your clipboard <i>and</i> downloads as <code>pr-feedback-&lt;id&gt;.md</code> — with agent instructions built in. Paste as-is; no prompt to write.</p></div>
   </div>
 </div></section>
@@ -358,8 +359,8 @@
     <div class="feat reveal"><span class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg></span><h3>Exact file &amp; line context</h3><p>Every thread carries its file path and line number or range — the agent knows exactly where to act.</p></div>
     <div class="feat reveal"><span class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></svg></span><h3>Highlighted diffs, verbatim</h3><p>The code the reviewer selected, with <code>+</code>/<code>−</code> markers and code fences preserved intact.</p></div>
     <div class="feat reveal"><span class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v3m0 12v3M5.6 5.6l2.1 2.1m8.6 8.6 2.1 2.1M3 12h3m12 0h3M5.6 18.4l2.1-2.1m8.6-8.6 2.1-2.1"/></svg></span><h3>Code suggestions included</h3><p>Reviewer suggestions are captured as ready-to-apply code blocks, not screenshots or paraphrases.</p></div>
-    <div class="feat reveal"><span class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span><h3>Whole threads, all replies</h3><p>The original comment and every reply, with authors and timestamps — full conversation context.</p></div>
-    <div class="feat reveal"><span class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-3M18 3h3v3M10 14 21 3"/></svg></span><h3>Auto-expands hidden threads</h3><p>Collapsed and resolved discussions are expanded before scraping, so nothing silently goes missing.</p></div>
+    <div class="feat reveal"><span class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span><h3>Whole threads, all replies</h3><p>The original comment and every reply, with authors and timestamps — plus PR-level comments that aren’t tied to a file.</p></div>
+    <div class="feat reveal"><span class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-3M18 3h3v3M10 14 21 3"/></svg></span><h3>Finds every comment</h3><p>Opens collapsed files and resolved threads, scrolls the whole review, and reaches comments hidden between diff hunks — nothing silently goes missing.</p></div>
     <div class="feat reveal"><span class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/></svg></span><h3>Clipboard + .md download</h3><p>Every export is copied to your clipboard <i>and</i> saved as a Markdown file — whichever fits your flow.</p></div>
   </div>
 </div></section>
@@ -376,6 +377,11 @@
 <span class="c">1. Deep-analyze first… 2. Implement carefully… 3. Change only what makes sense…</span>
 
 <span class="c">---</span>
+
+<span class="h">## General comment  ·  Active</span>
+
+<span class="k">**Priya Patel**</span> <span class="c">— 2026-05-12T00:41Z</span>
+<span class="q">&gt; Please add a test for the retry path before merging.</span>
 
 <span class="h">## /src/config.json — lines 5-6  ·  Active</span>
 
@@ -409,7 +415,7 @@
   <div class="priv">
     <span class="shield"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg></span>
     <h2>Private by design</h2>
-    <p>It reads the PR page you’re already viewing, builds the Markdown in your browser, and hands it to you. That’s the whole data flow.</p>
+    <p>It reads the PR page you’re viewing — opening collapsed files and tabs for you — builds the Markdown in your browser, and hands it to you. That’s the whole data flow.</p>
     <div class="chips">
       <span class="chip">no servers</span><span class="chip">no tracking</span><span class="chip">no analytics</span><span class="chip">no special permissions</span><span class="chip">no data collected</span>
     </div>
