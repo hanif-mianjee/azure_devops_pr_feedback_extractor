@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Privacy Policy — Azure DevOps PR Feedback to Markdown</title>
-<meta name="description" content="Privacy policy for the Azure DevOps PR Feedback to Markdown Chrome extension. No data is collected, transmitted, or shared.">
+<title>Privacy Policy — PR Feedback to Markdown (Azure DevOps &amp; GitHub)</title>
+<meta name="description" content="Privacy policy for the PR Feedback to Markdown (Azure DevOps &amp; GitHub) Chrome extension. No data is collected, transmitted, or shared.">
 <link rel="icon" type="image/svg+xml" href="img/logo.svg">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0B1120">
@@ -57,12 +57,12 @@
   </div>
   <a href="index.html" class="back">← cd ~/home</a>
   <h1>Privacy Policy</h1>
-  <p class="muted" style="font-family:var(--mono);font-size:13px">Last updated: November 2026</p>
+  <p class="muted" style="font-family:var(--mono);font-size:13px">Last updated: December 2026</p>
 
   <div class="tldr"><b>In short:</b> this extension collects <b>nothing</b>. It has no servers, no accounts, no tracking, and no analytics. Everything happens locally in your browser.</div>
 
   <h2>What the extension does</h2>
-  <p>Azure DevOps PR Feedback to Markdown adds an “Export feedback” button to Azure DevOps pull-request pages. When you click it, the extension reads the review comment threads shown on that pull request — opening collapsed files and threads, and switching between the pull request’s own tabs (Overview, Files) as needed, exactly as you would by hand — and converts them into a Markdown document, which it copies to your clipboard and downloads as a <code>.md</code> file. It only interacts with the pull request page you are on.</p>
+  <p>PR Feedback to Markdown adds an “Export feedback” button to Azure DevOps and GitHub pull-request pages. When you click it, the extension reads the review comment threads shown on that pull request — opening collapsed files and threads, GitHub’s Comments panel and “Load more” buttons, and switching between the pull request’s own tabs (Overview / Conversation, Files) as needed, exactly as you would by hand — and converts them into a Markdown document, which it copies to your clipboard and downloads as a <code>.md</code> file. It only interacts with the pull request page you are on.</p>
 
   <h2>Data we collect</h2>
   <p><b>None.</b> The extension does not collect, store, transmit, or sell any personal data or usage data.</p>
@@ -70,14 +70,14 @@
     <li>No analytics, telemetry, or crash reporting.</li>
     <li>No cookies or remote storage.</li>
     <li>No account, login, or API key.</li>
-    <li>No external network requests — the extension does not send the page content (or anything else) to any server.</li>
+    <li>No external network requests — the extension does not send the page content (or anything else) to any server. (When it opens a collapsed thread or panel, the Azure DevOps or GitHub page itself loads that content from its own server, just as it does when you click it.)</li>
   </ul>
 
   <h2>How your data is handled</h2>
   <p>The pull-request content you export is processed entirely on your device, inside your browser, and is written only to your clipboard and a local Markdown file that you download. It is never transmitted anywhere by the extension. What you subsequently do with that file (for example, pasting it into an AI assistant) is your choice and is outside this extension.</p>
 
   <h2>Permissions</h2>
-  <p>The extension runs a content script only on Azure DevOps hosts (<code>*.visualstudio.com</code> and <code>dev.azure.com</code>) so it can add the button and read the review on the page you are viewing. It requests no other permissions.</p>
+  <p>The extension runs a content script only on Azure DevOps hosts (<code>*.visualstudio.com</code> and <code>dev.azure.com</code>) and GitHub hosts (<code>github.com</code> and GitHub Enterprise Cloud, <code>*.ghe.com</code>) so it can add the button and read the review on the pull request you are viewing. It requests no other permissions.</p>
 
   <h2>Third parties</h2>
   <p>The extension integrates with no third-party services and shares data with no one.</p>
@@ -86,9 +86,9 @@
   <p>If this policy changes, the update will be posted on this page and in the repository.</p>
 
   <h2>Contact</h2>
-  <p>Questions or issues: <a href="https://github.com/hanif-mianjee/azure_devops_pr_feedback_extractor/issues" target="_blank" rel="noopener">open an issue on GitHub</a>.</p>
+  <p>Questions or issues: <a href="https://github.com/hanif-mianjee/pr-feedback-to-markdown/issues" target="_blank" rel="noopener">open an issue on GitHub</a>.</p>
 
-  <footer>Open source · MIT · © 2026 Hanif Mianjee · <a href="https://github.com/hanif-mianjee/azure_devops_pr_feedback_extractor" target="_blank" rel="noopener">Source code</a></footer>
+  <footer>Open source · MIT · © 2026 Hanif Mianjee · <a href="https://github.com/hanif-mianjee/pr-feedback-to-markdown" target="_blank" rel="noopener">Source code</a></footer>
 </div>
 </body>
 </html>
