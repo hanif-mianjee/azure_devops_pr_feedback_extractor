@@ -1,7 +1,7 @@
-# CLAUDE.md — Azure DevOps PR Feedback to Markdown
+# CLAUDE.md — PR Feedback to Markdown (Azure DevOps & GitHub)
 
 Chrome (MV3) extension that adds an **Export feedback** split button to Azure DevOps (ADO)
-pull-request pages and exports every review thread — file path, line range, highlighted
+and GitHub (github.com, GitHub Enterprise Cloud `*.ghe.com`) pull-request pages and exports every review thread — file path, line range, highlighted
 code, suggestions, comments, replies, PR-level comments — to one Markdown file, prefixed
 with instructions for an AI coding agent. Copied to the clipboard and downloaded.
 
@@ -12,9 +12,11 @@ Chrome Web Store; marketing site on GitHub Pages (`docs/`).
 
 - **No network requests and no `permissions`/`host_permissions`.** `docs/privacy.html`, the
   README and the store listing all promise this. Reading threads via the ADO REST API was
-  considered and rejected for this reason — everything comes from the page DOM.
+  considered and rejected for this reason — everything comes from the page DOM. (Opening a
+  collapsed thread may make the *page* fetch its content — same as a user click.)
 - Only interacts with the PR page the user is on (it may expand things, scroll, and switch
-  between that PR's own Overview/Files tabs and single-file views — never anything else).
+  between that PR's own Overview/Files tabs and single-file views — on GitHub its
+  Conversation/Files changed tabs and the Comments side panel, which it restores — never anything else).
 - Extension pages (`welcome.html`) use system fonts so nothing is fetched.
 
 ## Repo map
@@ -22,7 +24,10 @@ Chrome Web Store; marketing site on GitHub Pages (`docs/`).
 | Path | What |
 |---|---|
 | `extension/manifest.json` | MV3 manifest — **the version lives here** |
-| `extension/content.js` | All export logic + the injected button (~1450 lines) |
+| `extension/core.js` | Shared, platform-neutral: Markdown helpers, collector/merge, `renderMarkdown`, sweep machinery, safe clicks, delivery |
+| `extension/azure-devops.js` | ADO adapter (extraction, Overview/Files flow, header button) |
+| `extension/github.js` | GitHub adapter (Conversation / Files changed / Comments panel, flow, header button) |
+| `extension/content.js` | Entry: picks the adapter, split-button behaviour, SPA observer, exports |
 | `extension/background.js` | Opens `welcome.html?reason=install\|update&v=<version>` |
 | `extension/welcome.html/.js` | Welcome page; `WHATS_NEW` map (keyed `major.minor`) shown after updates |
 | `docs/index.html`, `docs/privacy.html` | GitHub Pages marketing site + privacy policy |
@@ -35,27 +40,39 @@ Chrome Web Store; marketing site on GitHub Pages (`docs/`).
 There is no root `package.json` — npm is only used inside `store-assets/` (for sharp). The
 extension itself has no dependencies.
 
-## How `content.js` is organised (top → bottom)
+## Code layout (modular — keep platforms separate)
 
-1. **Markdown helpers** — `htmlToMarkdown`, `readDiffRow`, `renderSuggestion`, `tidyMarkdown`.
-2. **Thread extraction** — `threadId`, `threadStatus`, `filePathFor`, `commentedRows` /
-   `extractHighlight`, `extractComments`, `extractThread`.
-3. **Collector** — `collectThreads(root, col, inDiff)` merges every pass. Threads are keyed by
-   `id:<threadId>` and `sig:<path>#<author>#<date>`; the copy with the higher `threadScore`
-   (readable author/text) wins. `collectedThreads` filters by status and sorts by
-   path (PR-level first) then line.
-4. **Markdown assembly** — `renderMarkdown` (title, ⚠️/ℹ️ notes, `agentPreamble`, sections);
-   `buildMarkdown(doc, opts)` = synchronous single pass (used by tests/console).
-5. **Sweep machinery** — caps/timeouts constants, `settle` (DOM quiet), `waitFor` (predicate),
-   `expandCollapsed`, `scrollParent`, `sweep` (step through a scroll pane, harvesting).
-6. **Files-tab detours** — "N other comment(s)" links → single-file view → back.
-7. **Tab switching** — `samePrUrl`, `tabOfHref`, `findTab`, `goToTab`, `clickInApp`.
-8. **Entry points** — `collectPRFeedback` (flow, returns `{markdown,count,missing,overviewRead}`),
-   `extractPRFeedback` (= collect + clipboard + download).
-9. **UI** — split button in `.repos-pr-header`, `prView()` enables it on Overview/Files only;
-   `MutationObserver` re-injects it across SPA navigations.
+The manifest loads `core.js` + **one** adapter + `content.js` per site (ADO matches →
+`azure-devops.js`, GitHub matches → `github.js`). Content scripts share one global scope, so
+the files talk through `globalThis.PRFeedback`: adapters push themselves onto
+`PRFeedback.platforms`; `PRFeedback.current()` picks the one whose `matches()` is true.
+**Never put platform-specific markup in `core.js`/`content.js`; never make one adapter depend
+on the other.**
 
-## Export flow
+- **`core.js`** — `htmlToMarkdown` (calls the adapter's `markdownRule(el, tag)` first),
+  `tidyMarkdown`, `diffLinesToBlock`, `highlightFromLines`; collector `collectThreads(root, col,
+  inDiff)` (uses `adapter.threadsIn(root)`) — keys `id:<threadId>`, `c:<firstCommentId>`,
+  `sig:<path>#<author>#<date>`; best `threadScore` wins, a `highlight.current` (live diff) beats a
+  preview's; `collectedThreads` filters by status, sorts path → line (→ date for general
+  comments if `adapter.sortGeneralByDate`); `renderMarkdown` (wording from `adapter.text`,
+  title via `adapter.prLabel`); `buildMarkdown(doc, opts)`; `LIMITS`, `settle`, `waitFor`,
+  `scrollParent`, `sweep`, `samePrUrl(href, prPath?)`, `clickInApp`, `submitInApp`,
+  `goToTab(adapter, name)`; clipboard/download.
+- **Adapter interface** — `name, matches, isPrPage, prView ('overview'|'files'|null), prId,
+  prLabel, threadsIn, collect(includeResolved, opts) → {markdown,count,missing,overviewRead},
+  findTab, tabReady, expandAll, markdownRule?, missingCount?, sortGeneralByDate?,
+  text{missingNote?, generalSkipped, noThreads, missingButtonNote, menuUnresolved, menuAll,
+  disabledTitle}, button{create(label) → {container,main,toggle,menu}, mountPoint() →
+  {parent,before}|null, float?, dock?}`. Elements content.js looks up: `#pr-feedback-export`,
+  `.pr-fx-main`, `.pr-fx-toggle`, `.pr-fx-label`, `#pr-feedback-menu`.
+- **`azure-devops.js`** — ADO code moved verbatim from the 1.x `content.js`: extraction,
+  `expandCollapsed`, Files-tab detours, `sweepTab`, `collect`, bolt split button.
+- **`github.js`** — see "GitHub" below.
+- **`content.js`** — `collectPRFeedback`/`extractPRFeedback`, `installSplitButton` (menu
+  items + events; floating fallback if the adapter allows), `syncButtonState`, `ensureButton`
+  + debounced `MutationObserver`, module exports for tests.
+
+## Azure DevOps export flow
 
 - **Overview tab:** sweep the activity feed (lists every thread incl. PR-level comments).
 - **Files tab:** (1) open Overview and sweep it; (2) back to Files, expand every file card and
@@ -63,6 +80,21 @@ extension itself has no dependencies.
   comment(s)"* whose threads weren't read, open its single-file view, read, return;
   (4) re-expand files. Every step degrades gracefully (falls back, never hangs, never reloads).
 - **Other tabs** (Updates, Commits, Conflicts): button disabled.
+
+## GitHub export flow (`github.js`)
+
+- **Conversation** (`/o/r/pull/N`, internal view `'overview'`): sweep the page; each stop
+  opens collapsed review threads (only unresolved unless "Export all" — `data-resolved` is
+  known before opening) and "Load more…" timeline forms (`submitInApp`), waits for deferred
+  thread bodies, harvests. Lists review threads, issue comments, review summaries.
+- **Files changed** (`/pull/N/changes` or `/files`, `'files'`): (1) open the Comments side
+  panel, switch view mode to *All*, sweep it, restore mode, close it if we opened it;
+  (2) if no panel → Conversation tab round trip via the PR nav; (3) sweep the diff (nothing
+  expanded) — inline threads give current line numbers (`highlight.current`).
+- **Commits / Checks**: button disabled. GitHub Enterprise **Server** (custom domains) is not
+  supported (would need host permissions).
+- Authors are **logins** (views disagree on display names); dates normalised to
+  `YYYY-MM-DDTHH:MM:SSZ`; minimized comments skipped; the PR description is not exported.
 
 ## Azure DevOps DOM reference (verified on real pages, Nov 2026)
 
@@ -83,6 +115,24 @@ extension itself has no dependencies.
 | Back to all files | `button.repos-changes-explorer-tree-root-content` (repo name atop the file tree). The toolbar's **"All Changes" is the iteration picker dropdown, not a back button** |
 | File tree threads | `.repos-file-explorer-tree-thread-item` (one per file thread — used for the "not found" warning) |
 
+## GitHub DOM reference (verified on real ghe.com pages, Dec 2026)
+
+React pages use CSS-module classes with hash suffixes (`diffEntry__YLOXdm`) — match the stable
+prefix with `[class*="…"]`, prefer `data-testid` / `data-telemetry-action` / aria attributes.
+
+| Thing | Selector / fact |
+|---|---|
+| PR header (both tabs) | `[class*="prc-PageHeader-PageHeader"]` containing `nav[aria-label="Pull request navigation"]` (tab links → `/o/r/pull/N`, `/commits`, `/checks`, `/changes`); actions `[class*="prc-PageHeader-Actions"]` ("Code" button) — button inserted first. Classic fallback `.gh-header-actions`; else floating |
+| Conversation thread | `review-thread-collapsible.js-resolvable-timeline-thread-container[data-resolved]`; collapsed: no `open` class, chevron `button.review-thread-chevron[aria-expanded=false]`, body = `include-fragment` loaded on open (`data-deferred-content-url=…/threads/<id>`); thread id from parent `turbo-frame#review-thread-or-comment-id-<id>`; path `a.text-mono`; `.Label` "Resolved"/"Outdated" |
+| Conversation code | `table.diff-table tr`: `td.blob-num[data-line-number]` ×2 (old, new), `td.blob-code-{addition,deletion,context,injected_context}` › `.blob-code-inner`; commented line = **last** row (rest is context); multi-line: `.js-multi-line-preview-start/end` (unverified) |
+| Conversation comment | `.review-comment#discussion_r<id>`; author `a.author` (text "Name (login)", href `/login`); `relative-time[datetime]`; body `.js-comment-body` |
+| PR-level / review | `.timeline-comment-group#issuecomment-<id>`; review `#pullrequestreview-<id>` (summary body `.comment-body` outside threads); PR body `#pullrequest-<id>` (ignored); "Load more" `form.js-ajax-pagination` (unverified) |
+| Files changed thread | `[data-marker-id=<threadId>]` rendered **inside the anchored (last) row's** text cell; heading `[class*=inlineReviewThreadHeading]` "Comment on line R526" (L/R = old/new side); `[class*=ResolvableContainer]` "Resolved"; comments `[data-testid=review-thread] [id=r<id>]`, author `[data-testid=avatar-link]` (login), `.markdown-body` |
+| Files changed rows | `tr[class*=diffLineRow]` › own `td[class*=DiffLineNumber]` ×2 (old, new; `emptyDiffLine` when absent), `td[class*=diffTextCell]` › `[class*=diffTextMarker]` (+/-), `[class*=diffTextInner]`; file path `[class*=diffEntry] h3[class*=file-name] code` (wrapped in U+200E marks) |
+| Comments panel | toggle `button[data-telemetry-action="pull_requests.comments.toggle_panel"][aria-expanded]`; `#docked-side-panel-content`, scroller `.overflow-auto`; modes `button[data-telemetry-action="pull_requests.comments.view_{all,unresolved,mine}"][aria-pressed]`; thread `article` (path `a[class*=file-name]`, "Line N", `Resolved` label, `[class*=StaticDiffPreview] tr` = exactly the commented lines, comments `#paneldiscussion_r<id>`); `article#panelpullrequestreview-<id>` (nests its thread articles), `article#panelissuecomment-<id>`. Lists **every** thread incl. resolved/outdated; newest first |
+| Identity | thread id: turbo-frame = `data-marker-id` (panel has none); first comment id `r<id>` identical in all three views → collector key `c:r<id>`. Issue comments `c:ic<id>`, reviews `c:rv<id>` |
+| Line numbers | panel/Conversation show the line at the commented commit (e.g. 584); the diff shows the current one (R582) — the diff wins |
+
 ## Gotchas learned the hard way
 
 1. **Comment boxes render empty first** (e.g. right after the export opens the Overview). A
@@ -102,15 +152,27 @@ extension itself has no dependencies.
    always cleaned up.
 7. Expanding by clicking can detach buttons mid-batch (re-render) — re-query each round,
    retry a still-collapsed button up to 3 times, count files by path.
+8. **GitHub:** an inline thread lives *inside* its anchored row's cell — read row cells with
+   `ownCells` (direct children), never `tr.querySelector`, or comment markup leaks into code.
+9. **GitHub:** "Load more…" is a form submit — `clickInApp` would cancel it; use `submitInApp`.
+10. **Refactors must keep ADO output byte-identical** — compare `buildMarkdown` on the ADO
+    fixture against `git show <prev>:extension/…` before shipping.
 
 ## Testing (no test suite in the repo)
 
-- Syntax: `node --check extension/content.js`.
-- Headless: install `jsdom` in a **scratch dir** (not the repo). Create a `JSDOM(html, { url })`,
+- Syntax: `for f in core azure-devops github content; do node --check extension/$f.js; done`.
+- Headless: install `jsdom` in a **scratch dir** (not the repo). Create a `JSDOM(html, { url })`
+  (an ADO URL or a `https://<x>.ghe.com/o/r/pull/N[/changes]` URL — the URL picks the adapter),
   set globals `window`, `document`, `location`, `Node`, `MutationObserver` and
-  `globalThis.__PR_EXTRACT_NO_AUTORUN = true`, then `require('extension/content.js')`:
+  `globalThis.__PR_EXTRACT_NO_AUTORUN = true`, then require **in manifest order**
+  `extension/core.js`, the adapter (`azure-devops.js` or `github.js`), then `extension/content.js`
+  (its `module.exports`):
   - `buildMarkdown(document, { includeResolved })` — single pass over a snapshot.
   - `collectPRFeedback(includeResolved, { tabTimeoutMs })` — full flow.
+  - `ensureButton()` / `installSplitButton()` — button placement.
+- GitHub fixtures (`gh-conversation.html`, `gh-file-changes.html`, `gh-comment-sidebar.html`,
+  `gh-header-pr.html`) are fragments: wrap them in `<body>`. Fake the panel toggle (inject the
+  sidebar fragment on click) and the chevrons (inject a dummy `.review-comment`).
 - Flow tests use a fake SPA: tab/link click handlers call `preventDefault()` and
   `history.pushState`, then render asynchronously; fake scrolling via `Object.defineProperty` on `scrollTop`/`scrollHeight`/
   `clientHeight`; simulate virtualization, collapsed cards, lazily-filled comment boxes.

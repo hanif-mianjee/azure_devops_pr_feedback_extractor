@@ -1,9 +1,9 @@
 {
   "manifest_version": 3,
-  "name": "Azure DevOps PR Feedback to Markdown — Export for AI",
+  "name": "PR Feedback to Markdown — Azure DevOps & GitHub · Export for AI",
   "short_name": "PR Feedback",
-  "version": "1.2.0",
-  "description": "Export Azure DevOps PR review comments, diffs & suggestions to AI-ready Markdown — agent instructions built in. One click.",
+  "version": "2.0.0",
+  "description": "Export Azure DevOps & GitHub PR review comments, diffs & suggestions to AI-ready Markdown — agent instructions built in.",
   "icons": {
     "16": "icon16.png",
     "32": "icon32.png",
@@ -19,7 +19,15 @@
         "https://*.visualstudio.com/*",
         "https://dev.azure.com/*"
       ],
-      "js": ["content.js"],
+      "js": ["core.js", "azure-devops.js", "content.js"],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://github.com/*",
+        "https://*.ghe.com/*"
+      ],
+      "js": ["core.js", "github.js", "content.js"],
       "run_at": "document_idle"
     }
   ]

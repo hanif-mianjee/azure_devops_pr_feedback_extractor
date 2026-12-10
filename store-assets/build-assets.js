@@ -165,7 +165,7 @@ function wrapText(str, max) {
 // ---------- Screenshot 1: HERO ----------
 function ss1() {
   let s = page(1280, 800);
-  s += icon(70, 56, 46) + T(132, 78, 'pr-feedback -> md', { size: 19, weight: 700, mono: true, fill: C.ink }) + T(132, 100, 'Azure DevOps PR review feedback, exported for AI', { size: 14, fill: C.sub });
+  s += icon(70, 56, 46) + T(132, 78, 'pr-feedback -> md', { size: 19, weight: 700, mono: true, fill: C.ink }) + T(132, 100, 'Azure DevOps & GitHub PR review feedback, exported for AI', { size: 14, fill: C.sub });
   s += T(70, 240, 'Twenty review comments?', { size: 56, weight: 800, fill: C.ink });
   s += T(70, 308, 'One click. One file. Done.', { size: 56, weight: 800, fill: C.green2 });
   s += T(70, 364, 'Every comment, code highlight, suggestion & reply — exported to Markdown', { size: 23, fill: C.sub });
@@ -173,7 +173,7 @@ function ss1() {
 
   const by = 470;
   s += card(70, by, 360, 250, 16);
-  s += winbar(70, by, 360, 'Azure DevOps · PR !' + D.prNum);
+  s += winbar(70, by, 360, 'Azure DevOps · GitHub · PR ' + D.prNum);
   s += T(94, by + 76, 'Your PR header', { size: 13, weight: 600, fill: C.faint });
   s += exportButton(94, by + 92, { highlight: true }).svg;
   s += T(94, by + 178, 'One button. No copy-paste,', { size: 15, fill: C.sub });
@@ -201,9 +201,9 @@ function ss1() {
 function ss2() {
   let s = page(1280, 800);
   s += T(80, 96, 'One button, right in your pull request header', { size: 40, weight: 800, fill: C.ink });
-  s += T(80, 140, 'Works on the Overview and Files tabs. Choose unresolved only — or everything, incl. resolved.', { size: 20, fill: C.sub });
+  s += T(80, 140, 'On Azure DevOps and GitHub. Choose unresolved only — or everything, incl. resolved.', { size: 20, fill: C.sub });
 
-  const hx = 80, hy = 200, hw = 1120, hh = 380;
+  const hx = 80, hy = 180, hw = 1120, hh = 380;
   s += card(hx, hy, hw, hh, 16);
   s += winbar(hx, hy, hw, 'dev.azure.com · pull request !' + D.prNum);
   s += T(hx + 32, hy + 88, D.prTitle, { size: 22, weight: 700, fill: C.ink });
@@ -237,6 +237,28 @@ function ss2() {
   // helper strip
   s += T(hx + 32, hy + hh - 52, 'Copies to your clipboard AND downloads a .md file.', { size: 16, weight: 700, fill: C.ink });
   s += T(hx + 32, hy + hh - 28, 'Opens every collapsed file & thread for you — no comment is missed.', { size: 14, fill: C.sub });
+
+  // GitHub PR header variant (below the Azure DevOps one)
+  const gx = hx, gy = hy + hh + 24, gw = hw, gh = 800 - (hy + hh + 24) - 24;
+  s += card(gx, gy, gw, gh, 16);
+  s += winbar(gx, gy, gw, 'github.com · pull request #' + D.prNum);
+  const grow = gy + 52;
+  const code = `<rect x="${gx + gw - 32 - 96}" y="${grow}" width="96" height="42" rx="8" fill="#1F883D" stroke="#2EA043"/>` +
+    T(gx + gw - 32 - 48, grow + 27, 'Code', { size: 16, weight: 700, fill: '#FFFFFF', anchor: 'middle' });
+  s += code;
+  s += exportButton(gx + gw - 32 - 96 - 12 - EBW, grow, { highlight: true }).svg;
+  s += T(gx + 32, gy + 82, D.prTitle, { size: 21, weight: 700, fill: C.ink }) +
+    T(gx + 32 + D.prTitle.length * 9.4 + 8, gy + 82, '#' + D.prNum, { size: 21, fill: C.faint });
+  const open = pill(gx + 32, gy + 96, 'Open'); s += open.svg;
+  s += T(gx + 32 + open.w + 12, gy + 113, `${D.author} wants to merge into ${D.into}`, { size: 14, fill: C.sub });
+  s += `<line x1="${gx + 32}" y1="${gy + gh - 14}" x2="${gx + gw - 32}" y2="${gy + gh - 14}" stroke="${C.line}"/>`;
+  let gtx = gx + 32;
+  ['Conversation', 'Commits', 'Checks', 'Files changed'].forEach(t => {
+    const on = t === 'Conversation';
+    s += T(gtx, gy + gh - 22, t, { size: 15, weight: on ? 700 : 500, fill: on ? C.green2 : C.faint });
+    if (on) s += `<rect x="${gtx - 2}" y="${gy + gh - 16}" width="${t.length * 8.6}" height="3" rx="1.5" fill="${C.green}"/>`;
+    gtx += t.length * 8.6 + 34;
+  });
 
   // export button + dropdown (drawn LAST, on top)
   s += eb.svg;
@@ -334,7 +356,7 @@ function ss5() {
   s += T(80, 96, 'Three steps. Zero setup.', { size: 40, weight: 800, fill: C.ink });
   s += T(80, 140, 'No account, no API key, no config — and no data ever leaves your browser.', { size: 20, fill: C.sub });
   const steps = [
-    ['01', 'Open your pull request', 'Overview or Files tab — every comment is found.'],
+    ['01', 'Open your pull request', 'Azure DevOps or GitHub, any tab with reviews — every comment is found.'],
     ['02', 'Click Export feedback', 'Pick unresolved only, or all threads incl. resolved.'],
     ['03', 'Paste into your AI agent', 'Instructions are built in — paste as-is, no prompt to write.']
   ];
@@ -352,7 +374,7 @@ function ss5() {
     'Built-in AI agent instructions', 'File path + line number & range',
     'Highlighted diff (+/-)', 'Code suggestions',
     'Every comment & reply, with author', 'PR-level (general) comments',
-    'Resolved / Closed threads too', 'Clipboard + .md download'
+    'Azure DevOps, GitHub & GHE Cloud', 'Clipboard + .md download'
   ];
   feats.forEach((f, i) => {
     const col = i % 2, row = Math.floor(i / 2);
@@ -443,8 +465,8 @@ function tile() {
   s += T(116, 62, 'PR Feedback', { size: 30, weight: 800, fill: C.ink });
   s += T(116, 92, 'to Markdown', { size: 30, weight: 800, fill: C.green2 });
   s += `<line x1="30" y1="150" x2="410" y2="150" stroke="${C.line2}"/>`;
-  s += T(30, 190, 'Export Azure DevOps PR review', { size: 18, fill: C.sub });
-  s += T(30, 216, 'feedback for your AI agent —', { size: 18, fill: C.sub });
+  s += T(30, 190, 'Export Azure DevOps & GitHub', { size: 18, fill: C.sub });
+  s += T(30, 216, 'PR feedback for your AI agent —', { size: 18, fill: C.sub });
   s += T(30, 242, 'in one click.', { size: 18, weight: 700, fill: C.ink });
   return render('promo-small-440x280', 440, 280, s);
 }
@@ -454,10 +476,10 @@ function marquee() {
   let s = page(1400, 560);
   s += icon(80, 66, 64);
   s += T(162, 94, 'pr-feedback -> md', { size: 28, weight: 800, mono: true, fill: C.ink });
-  s += T(162, 124, 'Azure DevOps PR review feedback, exported for AI', { size: 18, fill: C.sub });
+  s += T(162, 124, 'Azure DevOps & GitHub PR review feedback, exported for AI', { size: 18, fill: C.sub });
   s += T(80, 240, 'Ship the review,', { size: 48, weight: 800, fill: C.ink });
   s += T(80, 298, 'not the copy-paste.', { size: 48, weight: 800, fill: C.green2 });
-  const bullets = ['Every comment, diff, suggestion & reply', 'Built-in AI agent instructions', 'Includes resolved threads', 'No API key · nothing leaves your browser'];
+  const bullets = ['Every comment, diff, suggestion & reply', 'Built-in AI agent instructions', 'Azure DevOps · GitHub · GitHub Enterprise', 'No API key · nothing leaves your browser'];
   bullets.forEach((b, i) => { const y = 366 + i * 40; s += check(80, y - 16, 22, C.green); s += T(116, y, b, { size: 19, fill: C.sub }); });
 
   const dx = 830, dy = 100, dw = 490, dh = 370;

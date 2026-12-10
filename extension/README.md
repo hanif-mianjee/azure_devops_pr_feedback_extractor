@@ -1,7 +1,7 @@
-# Azure DevOps PR Feedback to Markdown
+# PR Feedback to Markdown — Azure DevOps & GitHub
 
 A minimal Chrome extension (Manifest V3) that adds an **Export feedback** button to
-Azure DevOps pull requests and downloads all review comments as a single Markdown
+Azure DevOps and GitHub pull requests and downloads all review comments as a single Markdown
 file — with **instructions for your AI coding agent built in**, ready to paste as-is.
 
 > This is the unpacked extension. For the project overview, screenshots, and the
@@ -15,7 +15,7 @@ thread is exported with:
 - exact **file path**
 - **line number / range**
 - the **highlighted code** (with `+`/`-` diff markers and line numbers)
-- **code suggestions** ("Suggested change" widgets, rendered as a diff)
+- **code suggestions** ("Suggested change" widgets / GitHub suggestions, rendered as a diff)
 - the **original comment** and **all replies**, with author names and timestamps
 - code blocks kept **verbatim**
 
@@ -24,20 +24,27 @@ thread is exported with:
 1. Open `chrome://extensions` in Chrome (or Edge: `edge://extensions`).
 2. Toggle **Developer mode** on (top-right).
 3. Click **Load unpacked** and select this `extension/` folder.
-4. Open any Azure DevOps pull request, e.g.
-   `https://dev.azure.com/<org>/<project>/_git/<repo>/pullrequest/<id>`.
-   The **Export feedback** split button appears in the PR header, next to *Approve*.
+4. Open any pull request, e.g.
+   `https://dev.azure.com/<org>/<project>/_git/<repo>/pullrequest/<id>` or
+   `https://github.com/<owner>/<repo>/pull/<number>` (also `https://<tenant>.ghe.com/…`).
+   The **Export feedback** split button appears in the PR header — next to *Approve* on
+   Azure DevOps, next to *Code* on GitHub (floating bottom-right if GitHub's header isn't found).
 
 On install and after every update, a **welcome page** opens automatically with a quick
 walkthrough (after an update it also says what's new — see `WHATS_NEW` in `welcome.js`).
 
-The content script matches `https://*.visualstudio.com/*` and `https://dev.azure.com/*`
-and only activates on `/pullrequest/<id>` pages. No special permissions are requested.
+The content scripts match `https://*.visualstudio.com/*` and `https://dev.azure.com/*`
+(active on `/pullrequest/<id>` pages) and `https://github.com/*` / `https://*.ghe.com/*`
+(active on `/<owner>/<repo>/pull/<number>` pages). No special permissions are requested.
+GitHub Enterprise Server on a custom domain is not supported.
 
 ## Use
 
 - **Export feedback** (main button) → downloads **unresolved** threads (Active / Pending).
-- **▾ dropdown** → **Export all feedback** → includes **Resolved, Closed, Fixed, Won't Fix**.
+- **▾ dropdown** → **Export all feedback** → includes **Resolved, Closed, Fixed, Won't Fix**
+  (on GitHub: resolved threads).
+
+## Azure DevOps
 
 ### Which view to use
 
@@ -106,11 +113,45 @@ included. The console shows a `[PR feedback]` line per step.
 On the Overview tab, make sure the activity filter is set to **Show everything** — threads
 it hides are not on the page.
 
+## GitHub (github.com and GitHub Enterprise Cloud `*.ghe.com`)
+
+The button is **active on the Conversation and Files changed tabs** and shown **disabled**
+on Commits and Checks.
+
+| View | URL | Result |
+|---|---|---|
+| **Conversation** | `…/pull/<n>` | **Every** review thread (incl. resolved and outdated), review summaries and PR-level comments |
+| **Files changed** | `…/pull/<n>/changes` (or `/files`) | The same complete export: it opens the **Comments** side panel to read every thread, restores it, then reads the diff |
+
+- **Conversation:** the page is swept top to bottom. GitHub collapses resolved and outdated
+  threads and loads their content only when opened, so the export opens them — unresolved
+  ones always, resolved ones for **Export all** — and clicks any *"Load more…"* button of a
+  long timeline. A *"Load more…"* that would reload the page is cancelled and skipped.
+- **Files changed:** the diff only shows threads on lines that are still in it, so the
+  export opens GitHub's **Comments** panel (switching it to *All* if needed), reads every
+  thread, review summary and PR-level comment there, then puts the panel back as it was.
+  It then sweeps the diff: threads visible there give their **current** line numbers (the
+  panel shows the line from the commit the comment was made on). If the panel can't be
+  opened, the export reads the Conversation tab instead and returns.
+- Authors are exported as **GitHub logins**. Hidden (minimized) comments are left out.
+- PR-level comments and review summaries are exported as `## General comment` sections,
+  in the order they were written. The PR description itself is not exported.
+- Threads are matched across views by thread id and first-comment id, so each appears once.
+- If the Comments panel's extra filters hide some threads, they are not on the page —
+  clear the filters and export again.
+
 ## Files
 
 - `manifest.json` — MV3 manifest (content script + background worker, no permissions).
-- `content.js` — auto-detects the PR page, injects the split button, and does the scraping
-  + Markdown conversion.
+- `core.js` — shared, platform-neutral code: HTML → Markdown, the thread collector (merges
+  every rendering of a thread), Markdown assembly, sweep machinery, clipboard + download.
+- `azure-devops.js` — Azure DevOps adapter: DOM extraction, the Overview/Files export flow,
+  the header button.
+- `github.js` — GitHub adapter: Conversation / Files changed / Comments panel extraction,
+  the export flow, the header button.
+- `content.js` — entry point: picks the adapter for the site, wires the split button,
+  keeps it present across SPA navigations. The manifest loads `core.js` + one adapter +
+  `content.js` per site.
 - `background.js` — service worker; opens `welcome.html` on install/update.
 - `welcome.html` / `welcome.js` — minimal post-install welcome & how-to page.
 - `icon*.png`, `icon.svg` — extension icons.

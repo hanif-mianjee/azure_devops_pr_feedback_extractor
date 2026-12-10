@@ -1,6 +1,6 @@
 {
-  "name": "adops-pr-feedback-store-assets",
-  "version": "1.2.0",
+  "name": "pr-feedback-to-markdown-store-assets",
+  "version": "2.0.0",
   "private": true,
   "description": "Chrome Web Store screenshot & promo-tile generator (SVG -> PNG via sharp).",
   "scripts": {

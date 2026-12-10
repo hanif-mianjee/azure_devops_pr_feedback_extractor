@@ -1,18 +1,18 @@
 <div align="center">
 
-<img src="extension/icon128.png" width="96" height="96" alt="Azure DevOps PR Feedback to Markdown logo">
+<img src="extension/icon128.png" width="96" height="96" alt="PR Feedback to Markdown logo">
 
-# Azure DevOps PR Feedback to Markdown
+# PR Feedback to Markdown — Azure DevOps & GitHub
 
-### Export every pull-request review comment — code highlights, suggestions & replies — to Markdown in **one click**, with **AI agent instructions built in**.
+### Export every pull-request review comment on **Azure DevOps** or **GitHub** — code highlights, suggestions & replies — to Markdown in **one click**, with **AI agent instructions built in**.
 
-[![Website](https://img.shields.io/badge/Website-Live-3a9bef?logo=github)](https://hanif-mianjee.github.io/azure_devops_pr_feedback_extractor/)
+[![Website](https://img.shields.io/badge/Website-Live-3a9bef?logo=github)](https://hanif-mianjee.github.io/pr-feedback-to-markdown/)
 [![Chrome Web Store](https://img.shields.io/badge/Chrome_Web_Store-Install-22C55E?logo=googlechrome&logoColor=white)](https://chromewebstore.google.com/detail/azure-devops-pr-feedback/apkmhfmedjpoofogdkbhidmmalccpoil)
 [![Manifest V3](https://img.shields.io/badge/Manifest-V3-3a9bef)](extension/manifest.json)
 [![No data collected](https://img.shields.io/badge/Privacy-No_data_collected-1a7f37)](#-privacy)
 [![License: MIT](https://img.shields.io/badge/License-MIT-5c6b7a)](LICENSE)
 
-<img src="store-assets/promo-marquee-1400x560.png" width="100%" alt="Azure DevOps PR Feedback to Markdown — one click, every comment, code & suggestion">
+<img src="store-assets/promo-marquee-1400x560.png" width="100%" alt="PR Feedback to Markdown — Azure DevOps & GitHub — one click, every comment, code & suggestion">
 
 </div>
 
@@ -27,7 +27,7 @@ Your AI agent wrote the code in minutes — then reviewers left a dozen comments
 - any **code suggestions**,
 - the **comment** itself and **every reply** in the thread.
 
-Across a dozen threads and several files that's slow, error-prone, and easy to get wrong — and Azure DevOps has **no built-in export**. Files and resolved comments are collapsed out of view, and comments on lines between diff hunks don't show in the Files diff at all.
+Across a dozen threads and several files that's slow, error-prone, and easy to get wrong — and neither Azure DevOps nor GitHub has a **built-in export** for it. Files and resolved comments are collapsed out of view, and comments on lines outside the diff (or on code that has since changed) don't show in the Files diff at all.
 
 ## ✨ The solution
 
@@ -43,10 +43,11 @@ This extension adds an **“Export feedback”** button to your PR header. Click
 
 - **Built-in AI agent instructions** — every export opens with a short brief telling the agent to deep-analyze first, act only on **Active** threads (resolved/closed are kept as context), change only what makes sense, keep docs in sync, and reply with a one-line summary per comment. Paste as-is.
 - **One-click export** — a native-looking split button right in the PR header.
-- **Unresolved, or everything** — main button exports Active/Pending threads; the dropdown exports **all**, including **Resolved, Closed, Fixed & Won’t Fix**.
-- **Works from the Overview or Files tab** — both give the complete export.
-- **Finds every comment** — opens collapsed files and collapsed/resolved threads, scrolls the whole review, and reaches comments on lines folded between diff hunks. No manual expanding or scrolling.
-- **PR-level (general) comments included** — feedback on the pull request as a whole, not just on files.
+- **Unresolved, or everything** — main button exports unresolved threads (Active/Pending on Azure DevOps); the dropdown exports **all**, including **Resolved** (and on Azure DevOps **Closed, Fixed & Won’t Fix**).
+- **Azure DevOps and GitHub** — `dev.azure.com` / `*.visualstudio.com`, `github.com` and GitHub Enterprise Cloud (`*.ghe.com`).
+- **Works from the Overview / Conversation tab or the Files tab** — both give the complete export.
+- **Finds every comment** — opens collapsed files and collapsed/resolved/outdated threads, scrolls the whole review, and reaches comments the diff can't show (lines folded between diff hunks on Azure DevOps; outdated threads on GitHub). No manual expanding or scrolling.
+- **PR-level (general) comments included** — feedback on the pull request as a whole (and GitHub review summaries), not just on files.
 - **Loses nothing** — per thread you get the exact **file path**, **line number/range**, the **highlighted diff** (with `+`/`−` markers), **code suggestions**, the **original comment** and **all replies**, with **authors & timestamps**.
 - **Code blocks preserved verbatim** (fences + language intact).
 - **Clipboard + `.md` download**, every time.
@@ -76,19 +77,23 @@ This extension adds an **“Export feedback”** button to your PR header. Click
 1. Download / clone this repo.
 2. Open `chrome://extensions` (or `edge://extensions`) and enable **Developer mode**.
 3. Click **Load unpacked** and select the [`extension/`](extension/) folder.
-4. Open any Azure DevOps pull request — the **Export feedback** button appears in the header.
+4. Open any Azure DevOps or GitHub pull request — the **Export feedback** button appears in the header.
 
-Works on `https://*.visualstudio.com/*` and `https://dev.azure.com/*`.
+Works on `https://*.visualstudio.com/*`, `https://dev.azure.com/*`, `https://github.com/*` and `https://*.ghe.com/*` (GitHub Enterprise Cloud). GitHub Enterprise **Server** on a company’s own domain isn’t supported — the extension only runs on the sites listed above.
+
+> **Updating from 1.x:** version 2.0 adds GitHub, so Chrome asks you once to allow the extension on `github.com` / `*.ghe.com` (it pauses the extension until you accept).
 
 ---
 
 ## 🚀 Usage
 
-1. Open your pull request on the **Overview** tab (or the **Files** tab).
+1. Open your pull request — on Azure DevOps the **Overview** tab, on GitHub the **Conversation** tab (or the **Files** / **Files changed** tab).
 2. Click **Export feedback** — or the **▾** for **Export all** (includes resolved threads).
 3. The Markdown is on your clipboard and downloaded as `pr-feedback-<id>.md`. Paste it into your AI coding agent.
 
-> **Tip:** both tabs give the complete export, including **PR-level (general) comments**. From the **Files** tab the extension briefly opens the Overview tab to read every thread (including ones on lines folded between diff hunks, which never render in the diff), comes back, expands every collapsed file, and follows any file's *"N other comment(s)"* link it still needs. Starting from **Overview** skips all that and is faster.
+> **Tip (Azure DevOps):** both tabs give the complete export, including **PR-level (general) comments**. From the **Files** tab the extension briefly opens the Overview tab to read every thread (including ones on lines folded between diff hunks, which never render in the diff), comes back, expands every collapsed file, and follows any file's *"N other comment(s)"* link it still needs. Starting from **Overview** skips all that and is faster.
+
+> **Tip (GitHub):** the **Conversation** tab lists every review thread, review summary and PR-level comment; the export opens collapsed (resolved/outdated) threads and *“Load more…”* pages as it scrolls. From **Files changed** it briefly opens GitHub’s **Comments** panel to read every thread (resolved and outdated ones aren’t in the diff), closes it again, then reads the diff for current line numbers.
 
 ### What an export looks like
 
@@ -136,13 +141,13 @@ I have received code review feedback on this pull request; the threads are below
 
 ## 🔒 Privacy
 
-This extension is **100% local**. It reads the PR page you’re viewing (opening collapsed files and the PR’s own tabs for you, as you would by hand), builds Markdown in your browser, and copies/downloads it. It requests **no permissions**, has **no servers**, collects **no data**, and includes **no tracking or analytics**. See [`docs/privacy.html`](docs/privacy.html).
+This extension is **100% local**. It reads the PR page you’re viewing (opening collapsed files, threads, the PR’s own tabs and GitHub’s Comments panel for you, as you would by hand), builds Markdown in your browser, and copies/downloads it. It runs only on Azure DevOps and GitHub pages, requests **no permissions**, has **no servers**, collects **no data**, and includes **no tracking or analytics**. See [`docs/privacy.html`](docs/privacy.html).
 
 ---
 
 ## 🛠️ How it works
 
-A content script ([`extension/content.js`](extension/content.js)) detects Azure DevOps PR pages, injects the split button into the header, sweeps the Overview feed (and, from the Files tab, the Files pane too — expanding collapsed files and collapsed/resolved threads, and harvesting threads as the virtualized lists render them), then walks the rendered DOM to reconstruct each thread as Markdown (file path, line range, diff, suggestions, comments & replies). A tiny service worker ([`extension/background.js`](extension/background.js)) opens the welcome page on install/update. No build step — it’s plain JavaScript.
+The content scripts are split by platform: [`core.js`](extension/core.js) (Markdown, merging threads, scrolling/sweeping, clipboard & download), one adapter per host — [`azure-devops.js`](extension/azure-devops.js) and [`github.js`](extension/github.js) — and [`content.js`](extension/content.js) (the button and the SPA observer). Chrome loads only the adapter for the site you’re on. The adapter finds the PR page, sweeps the view that lists every thread (Azure DevOps Overview feed, GitHub Conversation timeline or Comments panel) and the Files diff — expanding collapsed files/threads and harvesting threads as virtualized lists render them — then walks the rendered DOM to reconstruct each thread as Markdown (file path, line range, diff, suggestions, comments & replies). A tiny service worker ([`extension/background.js`](extension/background.js)) opens the welcome page on install/update. No build step — it’s plain JavaScript.
 
 ---
 
@@ -151,14 +156,17 @@ A content script ([`extension/content.js`](extension/content.js)) detects Azure 
 ```
 extension/            # the unpacked extension (load this in Chrome)
   manifest.json       # MV3 manifest
-  content.js          # scraping + Markdown + the injected button
+  core.js             # shared: Markdown, thread collector, sweep machinery, delivery
+  azure-devops.js     # Azure DevOps adapter (DOM, export flow, header button)
+  github.js           # GitHub / GitHub Enterprise Cloud adapter
+  content.js          # entry: picks the adapter, button behaviour, SPA observer
   background.js       # opens welcome.html on install/update
   welcome.html/.js    # minimal post-install welcome & how-to page
   icon*.png           # extension icons
 store-assets/         # Chrome Web Store screenshots + promo tiles
   build-assets.js     # regenerate all store images (SVG -> PNG via sharp)
 docs/                 # GitHub Pages landing site
-CLAUDE.md             # project notes for AI coding agents (architecture, ADO DOM, gotchas)
+CLAUDE.md             # project notes for AI coding agents (architecture, ADO & GitHub DOM, gotchas)
 ```
 
 Regenerate the store screenshots and promo tiles:
@@ -172,6 +180,13 @@ npm run build
 ---
 
 ## 📝 Changelog
+
+### 2.0.0
+
+- **GitHub support** — `github.com` and GitHub Enterprise Cloud (`*.ghe.com`): export from the **Conversation** or **Files changed** tab. Includes review threads (resolved and outdated too), review summaries and PR-level comments, with file, line range, highlighted code and suggestions.
+- From **Files changed**, the export reads GitHub’s Comments panel (then restores it) and uses the diff’s current line numbers.
+- Code split into a shared core plus one adapter per platform.
+- Chrome asks once to allow the new GitHub sites after updating.
 
 ### 1.2.0
 
@@ -189,7 +204,7 @@ npm run build
 
 ## 🤝 Contributing
 
-Issues and PRs welcome: <https://github.com/hanif-mianjee/azure_devops_pr_feedback_extractor>
+Issues and PRs welcome: <https://github.com/hanif-mianjee/pr-feedback-to-markdown>
 
 ## 📄 License
 
@@ -198,5 +213,5 @@ Issues and PRs welcome: <https://github.com/hanif-mianjee/azure_devops_pr_feedba
 ---
 
 <div align="center">
-<sub>Azure DevOps pull request review comments → Markdown · export PR feedback · code review to AI · Copilot / Cursor / Claude ready</sub>
+<sub>Azure DevOps & GitHub pull request review comments → Markdown · export PR feedback · code review to AI · Copilot / Cursor / Claude ready</sub>
 </div>
